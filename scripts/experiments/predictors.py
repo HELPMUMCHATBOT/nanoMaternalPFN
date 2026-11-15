@@ -2,6 +2,7 @@
 from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
+import os
 from sklearn.base import BaseEstimator, ClassifierMixin
 import numpy as np
 
@@ -123,7 +124,7 @@ def make_expert(name,v1_dir,v2_dir,override_path=None):
     from nanomaternalpfn.classifier import NanoMaternalPFNClassifier
     path=Path(override_path) if override_path is not None else checkpoint(name,v1_dir,v2_dir)
     if not path.is_file():raise FileNotFoundError('Actual research checkpoint unavailable: '+str(path))
-    base=NanoMaternalPFNClassifier(path,device='cpu',query_batch_size=16)
+    base=NanoMaternalPFNClassifier(path,device=os.getenv('NMPFN_EVAL_DEVICE','cpu'),query_batch_size=16)
     if override_path is not None:
         import torch
         meta=torch.load(path,map_location='cpu',weights_only=True)
