@@ -36,7 +36,8 @@ class ClassSafeXGBoost(ClassifierMixin, BaseEstimator):
         self.model_=XGBClassifier(n_estimators=self.n_estimators,max_depth=self.max_depth,
              learning_rate=self.learning_rate,min_child_weight=self.min_child_weight,
              reg_lambda=self.reg_lambda,random_state=self.random_state,n_jobs=1,
-             tree_method='hist',objective='binary:logistic' if len(self.classes_)==2 else 'multi:softprob',
+             tree_method='hist',device='cuda' if os.getenv('NMPFN_EVAL_DEVICE','cpu')=='cuda' else 'cpu',
+             objective='binary:logistic' if len(self.classes_)==2 else 'multi:softprob',
              eval_metric='logloss' if len(self.classes_)==2 else 'mlogloss',verbosity=0)
         self.model_.fit(x,encoded)
         return self
