@@ -105,7 +105,7 @@ def main(argv=None):
           '--context',str(args.context),'--seed',str(args.seed),
           '--warmup',str(args.warmup),'--repeats',str(args.repeats),
           '--method',method,'--out',str(args.out.parent/(method+'.json'))]
-     env=os.environ.copy();env['CUDA_VISIBLE_DEVICES']='';env['OMP_NUM_THREADS']='1';env['MKL_NUM_THREADS']='1'
+     env=os.environ.copy();env['CUDA_VISIBLE_DEVICES']='';env['NMPFN_EVAL_DEVICE']='cpu';env['OMP_NUM_THREADS']='1';env['MKL_NUM_THREADS']='1'
      proc=subprocess.run(cmd,capture_output=True,text=True,env=env)
      if proc.returncode:raise RuntimeError(f'{method} isolated benchmark failed:\n{proc.stderr[-4000:]}')
      outputs.append(json.loads((args.out.parent/(method+'.json')).read_text()))
