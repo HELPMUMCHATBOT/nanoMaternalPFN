@@ -1,0 +1,56 @@
+name: Render measured C1-C6 publication figures
+on:
+  push:
+    branches:
+      - research/c1-c6-improvements
+    paths:
+      - scripts/31_render_c1_c6_figures.py
+      - .github/workflows/render_c1_c6_figures.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish-figures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install plotting dependencies
+        run: python -m pip install 'numpy>=1.26,<3' 'pandas>=2,<3' 'matplotlib>=3.8,<4'
+      - name: Recompute all eight measured figures
+        env:
+          MPLCONFIGDIR: /tmp/mpl-c1-c6
+        run: python scripts/31_render_c1_c6_figures.py
+      - name: Validate complete figure release
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          d=Path("research/c1_c6_20261113/figures")
+          assert "](./01_paired_auroc_effects.png)" in (d/"README.md").read_text()
+          for stem in ("01_paired_auroc_effects","02_dataset_effects",
+                       "03_context_size_curves","04_latency_tradeoff",
+                       "05_discrimination_calibration","06_synthetic_budget_mixture",
+                       "07_robust_prior_matched","08_distillation_convergence"):
+              for ext in ("png","pdf","svg"):
+                  p=d/(stem+"."+ext)
+                  assert p.is_file() and p.stat().st_size>1000, str(p)
+          print("8 x 3 publication figures verified")
+          PY
+      - name: Commit and push publication artifacts
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f research/c1_c6_20261113/figures/*.png
+          git add -f research/c1_c6_20261113/figures/*.pdf
+          git add -f research/c1_c6_20261113/figures/*.svg
+          git add -f research/c1_c6_20261113/figures/README.md
+          if ! git diff --cached --quiet; then
+            git commit -m "figures: replace simplified SVG previews with measured high-resolution Matplotlib plots"
+            git push origin HEAD:research/c1-c6-improvements
+          else
+            echo "Figures already match source and are committed."
+          fi
