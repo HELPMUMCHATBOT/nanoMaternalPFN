@@ -170,7 +170,6 @@ def main() -> None:
             checkpoint_s3_uri=f"s3://{args.bucket}/{prefix}/checkpoints/{digest}/",
             checkpoint_local_path="/opt/ml/checkpoints",
             output_path=f"s3://{args.bucket}/{prefix}/outputs/",
-            hyperparameters={"input-fingerprint": digest},
             environment={"OMP_NUM_THREADS": "4", "MKL_NUM_THREADS": "4"},
             sagemaker_session=Session(boto_session=session),
             disable_profiler=True,
