@@ -7,6 +7,7 @@ or automatic external-validation declaration. Only real NPZ manifests accepted.
 from __future__ import annotations
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 import numpy as np
@@ -132,7 +133,7 @@ def run(args):
                         model.fit(data.x[indices],labels);info={}
                     elif method.startswith('tabpfn_v2_'):
                         from nanomaternalpfn.evaluation.baselines import get_baseline
-                        model=get_baseline(method,seed=args.seed+draw_seed,tabpfn_device='cpu')
+                        model=get_baseline(method,seed=args.seed+draw_seed,tabpfn_device=os.getenv('NMPFN_EVAL_DEVICE','cpu'))
                         model.fit(data.x[indices],labels);paths=[];info={'comparator':'official_TabPFN_v2'}
                     elif args.experiment=='E6' and method in EXPERT_RULES:
                         model=ContextOnlyExpertEnsemble(EXPERTS,args.v1_dir,args.v2_dir,rule=method,seed=args.seed+draw_seed)
