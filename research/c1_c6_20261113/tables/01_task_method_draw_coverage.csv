@@ -1,0 +1,9 @@
+dataset,adaptive_base,adaptive_base_four,adaptive_base_three,adaptive_tiny,adaptive_tiny_four,adaptive_tiny_three,base_mixture,distilled_tiny,lightgbm,logistic,random_forest,tabpfn_v2_default,tabpfn_v2_single,tiny_mixture,v3_selected_tiny,xgboost
+cardiotocography,118,118,118,118,118,118,118,118,118,118,118,118,118,118,118,118
+ctu_cord_acidemia,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58
+low_birth_weight,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80
+pima_diabetes,120,120,120,120,120,120,120,120,120,120,120,120,120,120,120,120
+tpehg_preterm,75,75,75,75,75,75,75,75,75,75,75,75,75,75,75,75
+uci_maternal_risk,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100
+vat_delivery,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60
+vat_gdm,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60
