@@ -169,3 +169,90 @@ python -m scripts.experiments.run_complete_study --phase check
 ```
 
 Data outputs in `artifacts/results` remain ignored by Git. The status gate must not interpret source-code existence, CI passing or synthetic fixtures as an empirical scientific result. Keep all model/checkpoint provenance, actual dataset digests and prediction arrays secure. The full benchmark and training outputs should be archived in controlled storage; do not publish patient-level data or proprietary credentials.
+
+## AWS-first retrospective evaluation (after the 11 real full-budget checkpoints have been downloaded)
+
+**Status:** Infrastructure only until a real AWS evaluation is submitted, run, and
+independently verified. This evaluation never supplies a new E1 external cohort,
+a native E9 Android benchmark, or an E12 prospective clinical outcome study.
+
+This branch includes a SageMaker evaluation runner for E2, E3, E4, E5, E6, E7,
+E8, E10, and E11. The compute-heavy retrospective evaluation and model inference
+run on SageMaker rather than the Mac. E4 is deliberately an isolated CPU-only
+benchmark *on the SageMaker x86 host*; it does not validate Android performance.
+The E10 ONNXRuntime FP32-vs-INT8 experiments use CPU inference. All original
+frozen JSON/NPZ data and model weights are staged together by SHA256 and never
+silently replaced with synthetic patient rows. Official TabPFN v2 model weight
+download and required third-party licenses/network access must be checked for
+the AWS environment before assuming the evaluation can finish.
+
+### 1. Local, non-billable preflight (no upload)
+
+From the exact experiment branch, on the same Mac that holds
+\`artifacts/manifests\`, \`artifacts/results/aws_full_pretrain\`,
+\`artifacts/results/aws_v2_pretrain\`, and the verified 11-case
+\`artifacts/results/e1_e12/training\` directory:
+
+\`\`\`bash
+cd ~/nanoMaternalPFN
+git switch research/e1-e12-complete-experiment-suite
+git pull --ff-only
+source .venv/bin/activate
+export AWS_PROFILE=helpmum-training
+export AWS_DEFAULT_REGION=us-east-1
+export SAGEMAKER_BUCKET=sagemaker-us-east-1-355119164071
+export SAGEMAKER_ROLE_ARN="$(aws sagemaker describe-training-job --training-job-name nmpfn-e2-reference-20261115-023418 --region us-east-1 --query RoleArn --output text)"
+sh scripts/experiments/run_full_research.sh aws-eval-plan
+\`\`\`
+
+The plan refuses incomplete frozen or trained source inputs and prints the
+input SHA256 fingerprint without contacting SageMaker or uploading the files.
+
+### 2. Submit one billable full SageMaker evaluation job
+
+\`\`\`bash
+sh scripts/experiments/run_full_research.sh aws-eval-submit
+\`\`\`
+
+Only submit if your authorized S3 bucket has appropriate data access controls
+and encryption. Frozen clinical research datasets, predictions, true test
+labels, and checkpoint metadata may enter your configured SageMaker S3 input,
+checkpoint, and output paths. They must **not** be pushed to a public
+repository. Inspect AWS permissions, TabPFN model prerequisites, instance
+quota, and budget before executing the billable command.
+
+The command uploads exactly the verified frozen sources, controlled training
+checkpoints, and original baseline weights under an immutable SHA256 prefix,
+then uses one \`ml.g5.2xlarge\` SageMaker job with the full evaluator.
+The job is independent of the original completed 11 SageMaker training jobs.
+This is a **single large evaluation job**, not 11 further model-training
+jobs. The submission receipt is recorded at
+\`artifacts/results/e1_e12/aws_full_evaluation_job.json\`.
+
+The job is resumable on SageMaker via its private S3 checkpoint prefix; the
+earlier training jobs are not retrained. If a submission fails after AWS job
+creation, check SageMaker directly before attempting another paid launch.
+
+### 3. Retrieve completed real AWS evaluation outputs
+
+Check the named evaluation job returned by the submission command:
+
+\`\`\`bash
+aws sagemaker describe-training-job --training-job-name THE_RECORDED_EVALUATION_JOB --region us-east-1 --query '{Status:TrainingJobStatus,Reason:FailureReason,Output:ModelArtifacts.S3ModelArtifacts}' --output json
+\`\`\`
+
+After AWS reports \`Completed\`, use:
+
+\`\`\`bash
+sh scripts/experiments/run_full_research.sh aws-eval-download
+\`\`\`
+
+The receipt, raw \`model.tar.gz\`, original verified phase results, and
+restricted prediction arrays are saved **separately** under
+\`artifacts/results/e1_e12/aws_evaluation_received/\`, preserving original
+SageMaker execution paths. Never rewrite experimental provenance to make an
+AWS result appear to have been obtained locally. The download verifies the
+recorded input fingerprint and the nine completed retrospective phase gates.
+Results must be reviewed for scientific limitations rather than equating a
+verified run with clinical validity.
+
