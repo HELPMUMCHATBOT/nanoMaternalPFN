@@ -112,6 +112,13 @@ def run(args):
                 labels=data.y[indices]
                 if len(np.unique(labels))<2:continue
                 for method in methods:
+                    # Preserve completed work from earlier AWS checkpoint syncs.
+                    # This is intentionally BEFORE tuning/loading/refitting: a
+                    # resumed evaluation must not rerun already measured draws.
+                    keys={(data.name,method,budget,draw_seed,condition)
+                          for condition in conditions}
+                    if all(key in done or key in skipped_keys for key in keys):
+                        continue
                     if args.experiment=='E3' and method in CLASSICAL and min(np.unique(labels,return_counts=True)[1])<2:
                         key=(data.name,method,budget,draw_seed,'clean')
                         if key not in skipped_keys:
