@@ -1,1 +1,442 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="660" viewBox="0 0 1040 660"><rect x="0" y="0" width="1040" height="660" fill="#ffffff"/><style>text{font-family:Arial,Helvetica,sans-serif;fill:#15263b}.ttl{font-size:24px;font-weight:700}.sub{font-size:13px;fill:#54657b}.axis{font-size:13px;fill:#304052}.tick{font-size:12px;fill:#526275}.name{font-size:13px}</style><text class="ttl" x="65" y="54">Figure 1 | Paired AUROC effect estimates</text><text class="sub" x="65" y="80">Eight clinical tasks, seven independent source cohorts · descriptive bootstrap, not a confirmatory clinical CI</text><line x1="350" y1="125" x2="350" y2="565" stroke="#e7ecf1" stroke-width="1" /><text x="350" y="589" text-anchor="middle" class="tick">-0.06</text><line x1="450" y1="125" x2="450" y2="565" stroke="#e7ecf1" stroke-width="1" /><text x="450" y="589" text-anchor="middle" class="tick">-0.04</text><line x1="550" y1="125" x2="550" y2="565" stroke="#e7ecf1" stroke-width="1" /><text x="550" y="589" text-anchor="middle" class="tick">-0.02</text><line x1="650" y1="125" x2="650" y2="565" stroke="#71839a" stroke-width="1.7" stroke-dasharray="5 4"/><text x="650" y="589" text-anchor="middle" class="tick">0.00</text><line x1="750" y1="125" x2="750" y2="565" stroke="#e7ecf1" stroke-width="1" /><text x="750" y="589" text-anchor="middle" class="tick">+0.02</text><line x1="850" y1="125" x2="850" y2="565" stroke="#e7ecf1" stroke-width="1" /><text x="850" y="589" text-anchor="middle" class="tick">+0.04</text><line x1="340" y1="145" x2="940" y2="145" stroke="#f1f4f6" stroke-width="1" /><text x="323" y="149" text-anchor="end" class="name">Adaptive Tiny · 3 experts</text><line x1="549.9572978725058" y1="145" x2="807.0877947606801" y2="145" stroke="#2467a7" stroke-width="2.6" /><line x1="549.9572978725058" y1="139" x2="549.9572978725058" y2="151" stroke="#2467a7" stroke-width="2" /><line x1="807.0877947606801" y1="139" x2="807.0877947606801" y2="151" stroke="#2467a7" stroke-width="2" /><circle cx="667.768487078102" cy="145" r="5.5" fill="#2467a7"/><line x1="340" y1="197" x2="940" y2="197" stroke="#f1f4f6" stroke-width="1" /><text x="323" y="201" text-anchor="end" class="name">Adaptive Tiny · 4 experts</text><line x1="532.7902013403896" y1="197" x2="781.193773221282" y2="197" stroke="#2467a7" stroke-width="2.6" /><line x1="532.7902013403896" y1="191" x2="532.7902013403896" y2="203" stroke="#2467a7" stroke-width="2" /><line x1="781.193773221282" y1="191" x2="781.193773221282" y2="203" stroke="#2467a7" stroke-width="2" /><circle cx="653.5312050876494" cy="197" r="5.5" fill="#2467a7"/><line x1="340" y1="249" x2="940" y2="249" stroke="#f1f4f6" stroke-width="1" /><text x="323" y="253" text-anchor="end" class="name">Adaptive Base · 3 experts</text><line x1="574.3898067752943" y1="249" x2="788.8899592705475" y2="249" stroke="#2467a7" stroke-width="2.6" /><line x1="574.3898067752943" y1="243" x2="574.3898067752943" y2="255" stroke="#2467a7" stroke-width="2" /><line x1="788.8899592705475" y1="243" x2="788.8899592705475" y2="255" stroke="#2467a7" stroke-width="2" /><circle cx="665.2241150625797" cy="249" r="5.5" fill="#2467a7"/><line x1="340" y1="301" x2="940" y2="301" stroke="#f1f4f6" stroke-width="1" /><text x="323" y="305" text-anchor="end" class="name">Adaptive Base · 4 experts</text><line x1="575.2089927551433" y1="301" x2="790.7796284796684" y2="301" stroke="#2467a7" stroke-width="2.6" /><line x1="575.2089927551433" y1="295" x2="575.2089927551433" y2="307" stroke="#2467a7" stroke-width="2" /><line x1="790.7796284796684" y1="295" x2="790.7796284796684" y2="307" stroke="#2467a7" stroke-width="2" /><circle cx="665.290543147773" cy="301" r="5.5" fill="#2467a7"/><line x1="340" y1="353" x2="940" y2="353" stroke="#f1f4f6" stroke-width="1" /><text x="323" y="357" text-anchor="end" class="name">Adaptive Tiny · 2 experts</text><line x1="505.1553355192966" y1="353" x2="772.776316213558" y2="353" stroke="#2467a7" stroke-width="2.6" /><line x1="505.1553355192966" y1="347" x2="505.1553355192966" y2="359" stroke="#2467a7" stroke-width="2" /><line x1="772.776316213558" y1="347" x2="772.776316213558" y2="359" stroke="#2467a7" stroke-width="2" /><circle cx="629.0497908115187" cy="353" r="5.5" fill="#2467a7"/><line x1="340" y1="405" x2="940" y2="405" stroke="#f1f4f6" stroke-width="1" /><text x="323" y="409" text-anchor="end" class="name">Adaptive Base · 2 experts</text><line x1="499.5932453564434" y1="405" x2="787.914425774055" y2="405" stroke="#2467a7" stroke-width="2.6" /><line x1="499.5932453564434" y1="399" x2="499.5932453564434" y2="411" stroke="#2467a7" stroke-width="2" /><line x1="787.914425774055" y1="399" x2="787.914425774055" y2="411" stroke="#2467a7" stroke-width="2" /><circle cx="627.0559570078915" cy="405" r="5.5" fill="#2467a7"/><line x1="340" y1="457" x2="940" y2="457" stroke="#f1f4f6" stroke-width="1" /><text x="323" y="461" text-anchor="end" class="name">TabPFN v2 · Single</text><line x1="607.8315501291745" y1="457" x2="633.2214238324977" y2="457" stroke="#2467a7" stroke-width="2.6" /><line x1="607.8315501291745" y1="451" x2="607.8315501291745" y2="463" stroke="#2467a7" stroke-width="2" /><line x1="633.2214238324977" y1="451" x2="633.2214238324977" y2="463" stroke="#2467a7" stroke-width="2" /><circle cx="621.3567363122593" cy="457" r="5.5" fill="#2467a7"/><line x1="340" y1="509" x2="940" y2="509" stroke="#f1f4f6" stroke-width="1" /><text x="323" y="513" text-anchor="end" class="name">Distilled Tiny</text><line x1="397.205421024824" y1="509" x2="761.2738307513647" y2="509" stroke="#2467a7" stroke-width="2.6" /><line x1="397.205421024824" y1="503" x2="397.205421024824" y2="515" stroke="#2467a7" stroke-width="2" /><line x1="761.2738307513647" y1="503" x2="761.2738307513647" y2="515" stroke="#2467a7" stroke-width="2" /><circle cx="553.5126844926681" cy="509" r="5.5" fill="#2467a7"/><text x="640" y="602" text-anchor="middle" class="axis">AUROC change versus TabPFN v2 Default (positive favors model)</text><text class="sub" x="65" y="622">VAT GDM + VAT Delivery are counted as one underlying source cohort.</text></svg>
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="613.271562pt" height="448.5785pt" viewBox="0 0 613.271562 448.5785" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-11-15T03:26:22.058402</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 448.5785 
+L 613.271562 448.5785 
+L 613.271562 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 144.151563 359.235781 
+L 606.071562 359.235781 
+L 606.071562 22.318125 
+L 144.151563 22.318125 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <path d="M 144.151562 359.235781 
+L 144.151562 22.318125 
+" clip-path="url(#p86f6364d59)" style="fill: none; stroke: #b0b0b0; stroke-opacity: 0.2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_2">
+      <defs>
+       <path id="m05c381ff37" d="M 0 0 
+L 0 3.5 
+" style="stroke: #000000; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#m05c381ff37" x="144.151562" y="359.235781" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle" x="144.151562" y="373.833437" transform="rotate(-0 144.151562 373.833437)">−0.06</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_3">
+      <path d="M 223.792942 359.235781 
+L 223.792942 22.318125 
+" clip-path="url(#p86f6364d59)" style="fill: none; stroke: #b0b0b0; stroke-opacity: 0.2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_4">
+      <g>
+       <use xlink:href="#m05c381ff37" x="223.792942" y="359.235781" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle" x="223.792942" y="373.833437" transform="rotate(-0 223.792942 373.833437)">−0.04</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_5">
+      <path d="M 303.434321 359.235781 
+L 303.434321 22.318125 
+" clip-path="url(#p86f6364d59)" style="fill: none; stroke: #b0b0b0; stroke-opacity: 0.2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_6">
+      <g>
+       <use xlink:href="#m05c381ff37" x="303.434321" y="359.235781" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_3">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle" x="303.434321" y="373.833437" transform="rotate(-0 303.434321 373.833437)">−0.02</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_7">
+      <path d="M 383.0757 359.235781 
+L 383.0757 22.318125 
+" clip-path="url(#p86f6364d59)" style="fill: none; stroke: #b0b0b0; stroke-opacity: 0.2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_8">
+      <g>
+       <use xlink:href="#m05c381ff37" x="383.0757" y="359.235781" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle" x="383.0757" y="373.833437" transform="rotate(-0 383.0757 373.833437)">0.00</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_9">
+      <path d="M 462.71708 359.235781 
+L 462.71708 22.318125 
+" clip-path="url(#p86f6364d59)" style="fill: none; stroke: #b0b0b0; stroke-opacity: 0.2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_10">
+      <g>
+       <use xlink:href="#m05c381ff37" x="462.71708" y="359.235781" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_5">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle" x="462.71708" y="373.833437" transform="rotate(-0 462.71708 373.833437)">0.02</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_11">
+      <path d="M 542.358459 359.235781 
+L 542.358459 22.318125 
+" clip-path="url(#p86f6364d59)" style="fill: none; stroke: #b0b0b0; stroke-opacity: 0.2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_12">
+      <g>
+       <use xlink:href="#m05c381ff37" x="542.358459" y="359.235781" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_6">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle" x="542.358459" y="373.833437" transform="rotate(-0 542.358459 373.833437)">0.04</text>
+     </g>
+    </g>
+    <g id="text_7">
+     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle" x="375.111562" y="387.834219" transform="rotate(-0 375.111562 387.834219)">Source-cohort paired AUROC difference vs TabPFN v2 Default</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_13">
+      <defs>
+       <path id="mca63b49e80" d="M 0 0 
+L -3.5 0 
+" style="stroke: #000000; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#mca63b49e80" x="144.151563" y="42.299013" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_8">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end" x="137.151563" y="46.098232" transform="rotate(-0 137.151563 46.098232)">Adaptive Tiny (3 experts)</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_14">
+      <g>
+       <use xlink:href="#mca63b49e80" x="144.151563" y="84.721282" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_9">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end" x="137.151563" y="88.520501" transform="rotate(-0 137.151563 88.520501)">Adaptive Tiny (4 experts)</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_15">
+      <g>
+       <use xlink:href="#mca63b49e80" x="144.151563" y="127.14355" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_10">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end" x="137.151563" y="130.942769" transform="rotate(-0 137.151563 130.942769)">Adaptive Base (3 experts)</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_16">
+      <g>
+       <use xlink:href="#mca63b49e80" x="144.151563" y="169.565819" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_11">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end" x="137.151563" y="173.365038" transform="rotate(-0 137.151563 173.365038)">Adaptive Base (4 experts)</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_17">
+      <g>
+       <use xlink:href="#mca63b49e80" x="144.151563" y="211.988087" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_12">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end" x="137.151563" y="215.787306" transform="rotate(-0 137.151563 215.787306)">Adaptive Tiny (2 experts)</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_18">
+      <g>
+       <use xlink:href="#mca63b49e80" x="144.151563" y="254.410356" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_13">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end" x="137.151563" y="258.209575" transform="rotate(-0 137.151563 258.209575)">Adaptive Base (2 experts)</text>
+     </g>
+    </g>
+    <g id="ytick_7">
+     <g id="line2d_19">
+      <g>
+       <use xlink:href="#mca63b49e80" x="144.151563" y="296.832624" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_14">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end" x="137.151563" y="300.631843" transform="rotate(-0 137.151563 300.631843)">TabPFN v2 Single</text>
+     </g>
+    </g>
+    <g id="ytick_8">
+     <g id="line2d_20">
+      <g>
+       <use xlink:href="#mca63b49e80" x="144.151563" y="339.254893" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_15">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end" x="137.151563" y="343.054112" transform="rotate(-0 137.151563 343.054112)">Distilled Tiny</text>
+     </g>
+    </g>
+   </g>
+   <g id="line2d_21">
+    <path d="M 303.400313 42.299013 
+L 508.182587 42.299013 
+" clip-path="url(#p86f6364d59)" style="fill: none; stroke: #287a72; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_22">
+    <path d="M 303.400313 46.965463 
+L 303.400313 37.632564 
+" clip-path="url(#p86f6364d59)" style="fill: none; stroke: #287a72; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_23">
+    <path d="M 508.182587 46.965463 
+L 508.182587 37.632564 
+" clip-path="url(#p86f6364d59)" style="fill: none; stroke: #287a72; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_24">
+    <path d="M 289.7282 84.721282 
+L 487.560231 84.721282 
+" clip-path="url(#p86f6364d59)" style="fill: none; stroke: #225d87; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_25">
+    <path d="M 289.7282 89.387731 
+L 289.7282 80.054832 
+" clip-path="url(#p86f6364d59)" style="fill: none; stroke: #225d87; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_26">
+    <path d="M 487.560231 89.387731 
+L 487.560231 80.054832 
+" clip-path="url(#p86f6364d59)" style="fill: none; stroke: #225d87; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_27">
+    <path d="M 322.8587 127.14355 
+L 493.68958 127.14355 
+" clip-path="url(#p86f6364d59)" style="fill: none; stroke: #225d87; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_28">
+    <path d="M 322.8587 131.81 
+L 322.8587 122.477101 
+" clip-path="url(#p86f6364d59)" style="fill: none; stroke: #225d87; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_29">
+    <path d="M 493.68958 131.81 
+L 493.68958 122.477101 
+" clip-path="url(#p86f6364d59)" style="fill: none; stroke: #225d87; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_30">
+    <path d="M 323.511111 169.565819 
+L 495.194538 169.565819 
+" clip-path="url(#p86f6364d59)" style="fill: none; stroke: #225d87; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_31">
+    <path d="M 323.511111 174.232268 
+L 323.511111 164.899369 
+" clip-path="url(#p86f6364d59)" style="fill: none; stroke: #225d87; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_32">
+    <path d="M 495.194538 174.232268 
+L 495.194538 164.899369 
+" clip-path="url(#p86f6364d59)" style="fill: none; stroke: #225d87; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_33">
+    <path d="M 267.719412 211.988087 
+L 480.856452 211.988087 
+" clip-path="url(#p86f6364d59)" style="fill: none; stroke: #225d87; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_34">
+    <path d="M 267.719412 216.654537 
+L 267.719412 207.321638 
+" clip-path="url(#p86f6364d59)" style="fill: none; stroke: #225d87; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_35">
+    <path d="M 480.856452 216.654537 
+L 480.856452 207.321638 
+" clip-path="url(#p86f6364d59)" style="fill: none; stroke: #225d87; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_36">
+    <path d="M 263.289686 254.410356 
+L 492.912651 254.410356 
+" clip-path="url(#p86f6364d59)" style="fill: none; stroke: #225d87; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_37">
+    <path d="M 263.289686 259.076805 
+L 263.289686 249.743906 
+" clip-path="url(#p86f6364d59)" style="fill: none; stroke: #225d87; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_38">
+    <path d="M 492.912651 259.076805 
+L 492.912651 249.743906 
+" clip-path="url(#p86f6364d59)" style="fill: none; stroke: #225d87; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_39">
+    <path d="M 349.492165 296.832624 
+L 369.713011 296.832624 
+" clip-path="url(#p86f6364d59)" style="fill: none; stroke: #225d87; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_40">
+    <path d="M 349.492165 301.499074 
+L 349.492165 292.166175 
+" clip-path="url(#p86f6364d59)" style="fill: none; stroke: #225d87; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_41">
+    <path d="M 369.713011 301.499074 
+L 369.713011 292.166175 
+" clip-path="url(#p86f6364d59)" style="fill: none; stroke: #225d87; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_42">
+    <path d="M 181.746611 339.254893 
+L 471.695714 339.254893 
+" clip-path="url(#p86f6364d59)" style="fill: none; stroke: #225d87; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_43">
+    <path d="M 181.746611 343.921342 
+L 181.746611 334.588443 
+" clip-path="url(#p86f6364d59)" style="fill: none; stroke: #225d87; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_44">
+    <path d="M 471.695714 343.921342 
+L 471.695714 334.588443 
+" clip-path="url(#p86f6364d59)" style="fill: none; stroke: #225d87; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_45">
+    <path d="M 383.0757 359.235781 
+L 383.0757 22.318125 
+" clip-path="url(#p86f6364d59)" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #88919b"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 144.151563 359.235781 
+L 144.151563 22.318125 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 144.151562 359.235781 
+L 606.071562 359.235781 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_16">
+    <text style="font-weight: 700; font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start" x="144.151563" y="16.318125" transform="rotate(-0 144.151563 16.318125)">A. Paired AUROC effects across seven source cohorts</text>
+   </g>
+   <g id="PathCollection_1">
+    <defs>
+     <path id="m51ba7d2462" d="M 0 3.316625 
+C 0.879579 3.316625 1.723251 2.967164 2.345208 2.345208 
+C 2.967164 1.723251 3.316625 0.879579 3.316625 0 
+C 3.316625 -0.879579 2.967164 -1.723251 2.345208 -2.345208 
+C 1.723251 -2.967164 0.879579 -3.316625 0 -3.316625 
+C -0.879579 -3.316625 -1.723251 -2.967164 -2.345208 -2.345208 
+C -2.967164 -1.723251 -3.316625 -0.879579 -3.316625 0 
+C -3.316625 0.879579 -2.967164 1.723251 -2.345208 2.345208 
+C -1.723251 2.967164 -0.879579 3.316625 0 3.316625 
+z
+" style="stroke: #287a72"/>
+    </defs>
+    <g clip-path="url(#p86f6364d59)">
+     <use xlink:href="#m51ba7d2462" x="397.226769" y="42.299013" style="fill: #287a72; stroke: #287a72"/>
+    </g>
+   </g>
+   <g id="PathCollection_2">
+    <defs>
+     <path id="mc7d14dc71e" d="M 0 3.316625 
+C 0.879579 3.316625 1.723251 2.967164 2.345208 2.345208 
+C 2.967164 1.723251 3.316625 0.879579 3.316625 0 
+C 3.316625 -0.879579 2.967164 -1.723251 2.345208 -2.345208 
+C 1.723251 -2.967164 0.879579 -3.316625 0 -3.316625 
+C -0.879579 -3.316625 -1.723251 -2.967164 -2.345208 -2.345208 
+C -2.967164 -1.723251 -3.316625 -0.879579 -3.316625 0 
+C -3.316625 0.879579 -2.967164 1.723251 -2.345208 2.345208 
+C -1.723251 2.967164 -0.879579 3.316625 0 3.316625 
+z
+" style="stroke: #225d87"/>
+    </defs>
+    <g clip-path="url(#p86f6364d59)">
+     <use xlink:href="#mc7d14dc71e" x="385.888001" y="84.721282" style="fill: #225d87; stroke: #225d87"/>
+    </g>
+   </g>
+   <g id="PathCollection_3">
+    <g clip-path="url(#p86f6364d59)">
+     <use xlink:href="#mc7d14dc71e" x="395.200396" y="127.14355" style="fill: #225d87; stroke: #225d87"/>
+    </g>
+   </g>
+   <g id="PathCollection_4">
+    <g clip-path="url(#p86f6364d59)">
+     <use xlink:href="#mc7d14dc71e" x="395.2533" y="169.565819" style="fill: #225d87; stroke: #225d87"/>
+    </g>
+   </g>
+   <g id="PathCollection_5">
+    <g clip-path="url(#p86f6364d59)">
+     <use xlink:href="#mc7d14dc71e" x="366.390665" y="211.988087" style="fill: #225d87; stroke: #225d87"/>
+    </g>
+   </g>
+   <g id="PathCollection_6">
+    <g clip-path="url(#p86f6364d59)">
+     <use xlink:href="#mc7d14dc71e" x="364.802748" y="254.410356" style="fill: #225d87; stroke: #225d87"/>
+    </g>
+   </g>
+   <g id="PathCollection_7">
+    <g clip-path="url(#p86f6364d59)">
+     <use xlink:href="#mc7d14dc71e" x="360.26381" y="296.832624" style="fill: #225d87; stroke: #225d87"/>
+    </g>
+   </g>
+   <g id="PathCollection_8">
+    <g clip-path="url(#p86f6364d59)">
+     <use xlink:href="#mc7d14dc71e" x="306.231872" y="339.254893" style="fill: #225d87; stroke: #225d87"/>
+    </g>
+   </g>
+  </g>
+  <g id="text_17">
+   <text style="font-size: 8px; font-family: 'DejaVu Sans'" transform="translate(65.503563 429.053656)">Whiskers: descriptive 95% cluster bootstrap over 7 source cohorts, not clinical-validation CIs.</text>
+   <text style="font-size: 8px; font-family: 'DejaVu Sans'" transform="translate(65.503563 438.655844)">VAT GDM/delivery share a cohort; intervals crossing zero do not establish superiority.</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p86f6364d59">
+   <rect x="144.151563" y="22.318125" width="461.92" height="336.917656"/>
+  </clipPath>
+ </defs>
+</svg>

@@ -1,65 +1,62 @@
-# nanoMaternalPFN C1–C6 | Publication-style research figures
+# nanoMaternalPFN C1–C6 | Publication-quality research figures
 
-**Source:** Measured SageMaker job `nanomaternalpfn-allc1c6-20261113-135846`, with 10,736 real-world evaluation rows, 160 synthetic configuration/budget observations, and 100 held-out distillation loss records.
+These are the full 300-DPI Matplotlib plots, NOT the simplified hand-drawn SVG approximations.
+GitHub embeds each high-resolution PNG for reliable display; vector PDF and SVG are linked.
+All results are retrospective/exploratory and must not be interpreted as clinical superiority.
 
-**All eight figures below are committed as SVG vector files**, visible directly in GitHub and editable in vector-graphics applications. No pie charts or bar charts.
+## Figure 1. Paired source-cohort AUROC effects
 
-## Figure 1. Paired source-cohort forest plot
+![Paired source-cohort AUROC effects](./01_paired_auroc_effects.png)
 
-![Figure 1: Paired source-cohort forest plot](./01_paired_auroc_effects.svg)
-
-*Seven-source-cohort paired AUROC differences; descriptive 95% cluster bootstrap.* [Open standalone vector figure](./01_paired_auroc_effects.svg).
+[300-DPI PNG](./01_paired_auroc_effects.png) | [Vector PDF](./01_paired_auroc_effects.pdf) | [Editable SVG](./01_paired_auroc_effects.svg)
 
 ## Figure 2. Clinical task heterogeneity
 
-![Figure 2: Clinical task heterogeneity](./02_dataset_effects.svg)
+![Clinical task heterogeneity](./02_dataset_effects.png)
 
-*Signed eight-task AUROC differences versus TabPFN v2 Default.* [Open standalone vector figure](./02_dataset_effects.svg).
+[300-DPI PNG](./02_dataset_effects.png) | [Vector PDF](./02_dataset_effects.pdf) | [Editable SVG](./02_dataset_effects.svg)
 
-## Figure 3. Labeled-context scaling
+## Figure 3. Labeled-context performance
 
-![Figure 3: Labeled-context scaling](./03_context_size_curves.svg)
+![Labeled-context performance](./03_context_size_curves.png)
 
-*AUROC response and explicit changing task coverage at large contexts.* [Open standalone vector figure](./03_context_size_curves.svg).
+[300-DPI PNG](./03_context_size_curves.png) | [Vector PDF](./03_context_size_curves.pdf) | [Editable SVG](./03_context_size_curves.svg)
 
-## Figure 4. Performance–latency trade-off
+## Figure 4. Inference-quality versus latency
 
-![Figure 4: Performance–latency trade-off](./04_latency_tradeoff.svg)
+![Inference-quality versus latency](./04_latency_tradeoff.png)
 
-*Equal-cohort macro AUROC versus L4 full test-set prediction time.* [Open standalone vector figure](./04_latency_tradeoff.svg).
+[300-DPI PNG](./04_latency_tradeoff.png) | [Vector PDF](./04_latency_tradeoff.pdf) | [Editable SVG](./04_latency_tradeoff.svg)
 
 ## Figure 5. Discrimination and calibration
 
-![Figure 5: Discrimination and calibration](./05_discrimination_calibration.svg)
+![Discrimination and calibration](./05_discrimination_calibration.png)
 
-*Four metrics: AUROC, accuracy, Brier, ECE15.* [Open standalone vector figure](./05_discrimination_calibration.svg).
+[300-DPI PNG](./05_discrimination_calibration.png) | [Vector PDF](./05_discrimination_calibration.pdf) | [Editable SVG](./05_discrimination_calibration.svg)
 
-## Figure 6. Synthetic prior mixture and step budgets
+## Figure 6. Training-budget and prior-mixture sweep
 
-![Figure 6: Synthetic prior mixture and step budgets](./06_synthetic_budget_mixture.svg)
+![Training-budget and prior-mixture sweep](./06_synthetic_budget_mixture.png)
 
-*160 configuration-budget observations grouped by training steps and maternal-prior fraction.* [Open standalone vector figure](./06_synthetic_budget_mixture.svg).
+[300-DPI PNG](./06_synthetic_budget_mixture.png) | [Vector PDF](./06_synthetic_budget_mixture.pdf) | [Editable SVG](./06_synthetic_budget_mixture.svg)
 
-## Figure 7. Matched v2 versus robust-v3 prior
+## Figure 7. Matched synthetic prior ablation
 
-![Figure 7: Matched v2 versus robust-v3 prior](./07_robust_prior_matched.svg)
+![Matched synthetic prior ablation](./07_robust_prior_matched.png)
 
-*80 matched synthetic configurations, evaluated on common probes.* [Open standalone vector figure](./07_robust_prior_matched.svg).
+[300-DPI PNG](./07_robust_prior_matched.png) | [Vector PDF](./07_robust_prior_matched.pdf) | [Editable SVG](./07_robust_prior_matched.svg)
 
-## Figure 8. Distillation convergence
+## Figure 8. Student distillation learning curves
 
-![Figure 8: Distillation convergence](./08_distillation_convergence.svg)
+![Student distillation learning curves](./08_distillation_convergence.png)
 
-*100 validation records across 25,000 student optimizer steps.* [Open standalone vector figure](./08_distillation_convergence.svg).
+[300-DPI PNG](./08_distillation_convergence.png) | [Vector PDF](./08_distillation_convergence.pdf) | [Editable SVG](./08_distillation_convergence.svg)
 
-## Reproduction and interpretation
+## Provenance and caveats
 
-- [Measured raw draw records](../measured/real_data_all_draws.csv); [complete eight-task retrospective report](../README.md).
-- [Paired cluster-bootstrap contrasts](../tables/06_paired_cluster_bootstrap_and_signflip.csv), [per-task mean differences](../tables/07_auroc_dataset_differences.csv), and [context-level means](../analysis/context_measured_leaderboard.csv).
-- [160 synthetic model-budget observations](../tables/10_full_160_candidate_common_probe_ranking.csv) and [distillation loss history](../tables/13_student_distillation_loss_history.csv).
-- The paired forest intervals are **descriptive** across seven source cohorts, **not confirmatory clinical confidence intervals**. VAT GDM and VAT Delivery share one cohort.
-- Above 64 labeled examples, context curves are averages of **different subsets of tasks**.
-- L4 runtime is measured full-test-set GPU inference, not edge/mobile or per-patient latency.
-- Synthetic priors were compared using synthetic common-probe losses, not causal effects on clinical outcomes.
-- For a complete downloadable set of publication-resolution PNG and vector PDFs plus plotting source, see the companion `nanomaternal_research_figures_v2.zip` shared in the research conversation.
-
+- 10,736 observed method/draw evaluations, 16 methods, 8 tasks and 7 source cohorts.
+- Paired bootstrap intervals are descriptive across seven source cohorts, not confirmatory clinical intervals.
+- Context-size coverage changes above 64; the population of tasks is not constant.
+- Inference timings are measured full test-set predictions on L4, not single-patient/mobile latency.
+- The so-called v3_selected_tiny checkpoint was selected from a v2 prior.
+- Reproduce with: python scripts/31_render_c1_c6_figures.py

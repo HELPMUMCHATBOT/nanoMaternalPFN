@@ -1,1 +1,416 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="660" viewBox="0 0 1040 660"><rect x="0" y="0" width="1040" height="660" fill="#ffffff"/><style>text{font-family:Arial,Helvetica,sans-serif;fill:#15263b}.ttl{font-size:24px;font-weight:700}.sub{font-size:13px;fill:#54657b}.axis{font-size:13px;fill:#304052}.tick{font-size:12px;fill:#526275}.name{font-size:13px}</style><text class="ttl" x="65" y="54">Figure 2 | Dataset-level heterogeneity</text><text class="sub" x="65" y="80">Adaptive Tiny (3 experts) versus TabPFN v2 Default · measured mean AUROC difference</text><line x1="347.843137254902" y1="125" x2="347.843137254902" y2="565" stroke="#e8edf2" stroke-width="1" /><text x="347.843137254902" y="590" text-anchor="middle" class="tick">-0.06</text><line x1="465.4901960784314" y1="125" x2="465.4901960784314" y2="565" stroke="#e8edf2" stroke-width="1" /><text x="465.4901960784314" y="590" text-anchor="middle" class="tick">-0.03</text><line x1="583.1372549019608" y1="125" x2="583.1372549019608" y2="565" stroke="#71839a" stroke-width="1.7" /><text x="583.1372549019608" y="590" text-anchor="middle" class="tick">0.00</text><line x1="700.7843137254902" y1="125" x2="700.7843137254902" y2="565" stroke="#e8edf2" stroke-width="1" /><text x="700.7843137254902" y="590" text-anchor="middle" class="tick">+0.03</text><line x1="818.4313725490197" y1="125" x2="818.4313725490197" y2="565" stroke="#e8edf2" stroke-width="1" /><text x="818.4313725490197" y="590" text-anchor="middle" class="tick">+0.06</text><line x1="936.0784313725491" y1="125" x2="936.0784313725491" y2="565" stroke="#e8edf2" stroke-width="1" /><text x="936.0784313725491" y="590" text-anchor="middle" class="tick">+0.09</text><text x="324" y="148" text-anchor="end" class="name">UCI maternal risk</text><line x1="583.1372549019608" y1="143" x2="424.2809926835001" y2="143" stroke="#ce6940" stroke-width="3" /><circle cx="424.2809926835001" cy="143" r="5.6" fill="#ce6940"/><text x="414.2809926835001" y="148" text-anchor="end" class="tick">-0.041</text><text x="324" y="200" text-anchor="end" class="name">Cardiotocography</text><line x1="583.1372549019608" y1="195" x2="498.96640404027295" y2="195" stroke="#ce6940" stroke-width="3" /><circle cx="498.96640404027295" cy="195" r="5.6" fill="#ce6940"/><text x="488.96640404027295" y="200" text-anchor="end" class="tick">-0.021</text><text x="324" y="252" text-anchor="end" class="name">TPEHG preterm</text><line x1="583.1372549019608" y1="247" x2="523.0143712496649" y2="247" stroke="#ce6940" stroke-width="3" /><circle cx="523.0143712496649" cy="247" r="5.6" fill="#ce6940"/><text x="513.0143712496649" y="252" text-anchor="end" class="tick">-0.015</text><text x="324" y="304" text-anchor="end" class="name">Pima diabetes</text><line x1="583.1372549019608" y1="299" x2="554.0546575869139" y2="299" stroke="#ce6940" stroke-width="3" /><circle cx="554.0546575869139" cy="299" r="5.6" fill="#ce6940"/><text x="544.0546575869139" y="304" text-anchor="end" class="tick">-0.007</text><text x="324" y="356" text-anchor="end" class="name">CTU cord acidemia</text><line x1="583.1372549019608" y1="351" x2="604.3036610131494" y2="351" stroke="#2467a7" stroke-width="3" /><circle cx="604.3036610131494" cy="351" r="5.6" fill="#2467a7"/><text x="614.3036610131494" y="356" text-anchor="start" class="tick">+0.005</text><text x="324" y="408" text-anchor="end" class="name">VAT gestational diabetes</text><line x1="583.1372549019608" y1="403" x2="692.3901063693452" y2="403" stroke="#2467a7" stroke-width="3" /><circle cx="692.3901063693452" cy="403" r="5.6" fill="#2467a7"/><text x="702.3901063693452" y="408" text-anchor="start" class="tick">+0.028</text><text x="324" y="460" text-anchor="end" class="name">VAT delivery</text><line x1="583.1372549019608" y1="455" x2="742.706290849673" y2="455" stroke="#2467a7" stroke-width="3" /><circle cx="742.706290849673" cy="455" r="5.6" fill="#2467a7"/><text x="752.706290849673" y="460" text-anchor="start" class="tick">+0.041</text><text x="324" y="512" text-anchor="end" class="name">Low birth weight</text><line x1="583.1372549019608" y1="507" x2="857.3449772065687" y2="507" stroke="#2467a7" stroke-width="3" /><circle cx="857.3449772065687" cy="507" r="5.6" fill="#2467a7"/><text x="867.3449772065687" y="512" text-anchor="start" class="tick">+0.070</text><text x="640" y="602" text-anchor="middle" class="axis">Paired dataset mean AUROC difference</text><text class="sub" x="65" y="622">Task observations are not independent patient-level uncertainty estimates; two VAT endpoints share one cohort.</text></svg>
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="618.400312pt" height="418.7705pt" viewBox="0 0 618.400312 418.7705" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-11-15T03:26:22.813390</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 418.7705 
+L 618.400312 418.7705 
+L 618.400312 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 108.420313 330.435781 
+L 611.200312 330.435781 
+L 611.200312 22.318125 
+L 108.420313 22.318125 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <path d="M 135.844676 330.435781 
+L 135.844676 22.318125 
+" clip-path="url(#p28afe40d27)" style="fill: none; stroke: #b0b0b0; stroke-opacity: 0.2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_2">
+      <defs>
+       <path id="md8ca914a8c" d="M 0 0 
+L 0 3.5 
+" style="stroke: #000000; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#md8ca914a8c" x="135.844676" y="330.435781" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle" x="135.844676" y="345.033437" transform="rotate(-0 135.844676 345.033437)">−0.06</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_3">
+      <path d="M 196.787706 330.435781 
+L 196.787706 22.318125 
+" clip-path="url(#p28afe40d27)" style="fill: none; stroke: #b0b0b0; stroke-opacity: 0.2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_4">
+      <g>
+       <use xlink:href="#md8ca914a8c" x="196.787706" y="330.435781" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle" x="196.787706" y="345.033437" transform="rotate(-0 196.787706 345.033437)">−0.04</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_5">
+      <path d="M 257.730737 330.435781 
+L 257.730737 22.318125 
+" clip-path="url(#p28afe40d27)" style="fill: none; stroke: #b0b0b0; stroke-opacity: 0.2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_6">
+      <g>
+       <use xlink:href="#md8ca914a8c" x="257.730737" y="330.435781" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_3">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle" x="257.730737" y="345.033437" transform="rotate(-0 257.730737 345.033437)">−0.02</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_7">
+      <path d="M 318.673767 330.435781 
+L 318.673767 22.318125 
+" clip-path="url(#p28afe40d27)" style="fill: none; stroke: #b0b0b0; stroke-opacity: 0.2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_8">
+      <g>
+       <use xlink:href="#md8ca914a8c" x="318.673767" y="330.435781" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle" x="318.673767" y="345.033437" transform="rotate(-0 318.673767 345.033437)">0.00</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_9">
+      <path d="M 379.616797 330.435781 
+L 379.616797 22.318125 
+" clip-path="url(#p28afe40d27)" style="fill: none; stroke: #b0b0b0; stroke-opacity: 0.2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_10">
+      <g>
+       <use xlink:href="#md8ca914a8c" x="379.616797" y="330.435781" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_5">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle" x="379.616797" y="345.033437" transform="rotate(-0 379.616797 345.033437)">0.02</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_11">
+      <path d="M 440.559828 330.435781 
+L 440.559828 22.318125 
+" clip-path="url(#p28afe40d27)" style="fill: none; stroke: #b0b0b0; stroke-opacity: 0.2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_12">
+      <g>
+       <use xlink:href="#md8ca914a8c" x="440.559828" y="330.435781" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_6">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle" x="440.559828" y="345.033437" transform="rotate(-0 440.559828 345.033437)">0.04</text>
+     </g>
+    </g>
+    <g id="xtick_7">
+     <g id="line2d_13">
+      <path d="M 501.502858 330.435781 
+L 501.502858 22.318125 
+" clip-path="url(#p28afe40d27)" style="fill: none; stroke: #b0b0b0; stroke-opacity: 0.2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_14">
+      <g>
+       <use xlink:href="#md8ca914a8c" x="501.502858" y="330.435781" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_7">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle" x="501.502858" y="345.033437" transform="rotate(-0 501.502858 345.033437)">0.06</text>
+     </g>
+    </g>
+    <g id="xtick_8">
+     <g id="line2d_15">
+      <path d="M 562.445888 330.435781 
+L 562.445888 22.318125 
+" clip-path="url(#p28afe40d27)" style="fill: none; stroke: #b0b0b0; stroke-opacity: 0.2; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_16">
+      <g>
+       <use xlink:href="#md8ca914a8c" x="562.445888" y="330.435781" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_8">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle" x="562.445888" y="345.033437" transform="rotate(-0 562.445888 345.033437)">0.08</text>
+     </g>
+    </g>
+    <g id="text_9">
+     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle" x="359.810312" y="359.034219" transform="rotate(-0 359.810312 359.034219)">AUROC difference (Adaptive Tiny 3 experts − TabPFN v2 Default)</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_17">
+      <defs>
+       <path id="ma3a8dc944b" d="M 0 0 
+L -3.5 0 
+" style="stroke: #000000; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#ma3a8dc944b" x="108.420313" y="316.430433" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_10">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end" x="101.420313" y="320.229652" transform="rotate(-0 101.420313 320.229652)">UCI maternal risk</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_18">
+      <g>
+       <use xlink:href="#ma3a8dc944b" x="108.420313" y="276.415153" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_11">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end" x="101.420313" y="280.214372" transform="rotate(-0 101.420313 280.214372)">Cardiotocography</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_19">
+      <g>
+       <use xlink:href="#ma3a8dc944b" x="108.420313" y="236.399873" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_12">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end" x="101.420313" y="240.198701" transform="rotate(-0 101.420313 240.198701)">TPEHG preterm</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_20">
+      <g>
+       <use xlink:href="#ma3a8dc944b" x="108.420313" y="196.384593" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_13">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end" x="101.420313" y="200.183812" transform="rotate(-0 101.420313 200.183812)">Pima diabetes</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_21">
+      <g>
+       <use xlink:href="#ma3a8dc944b" x="108.420313" y="156.369313" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_14">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end" x="101.420313" y="160.168532" transform="rotate(-0 101.420313 160.168532)">CTU cord acidemia</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_22">
+      <g>
+       <use xlink:href="#ma3a8dc944b" x="108.420313" y="116.354033" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_15">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end" x="101.420313" y="120.152861" transform="rotate(-0 101.420313 120.152861)">VAT GDM</text>
+     </g>
+    </g>
+    <g id="ytick_7">
+     <g id="line2d_23">
+      <g>
+       <use xlink:href="#ma3a8dc944b" x="108.420313" y="76.338753" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_16">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end" x="101.420313" y="80.137972" transform="rotate(-0 101.420313 80.137972)">VAT delivery</text>
+     </g>
+    </g>
+    <g id="ytick_8">
+     <g id="line2d_24">
+      <g>
+       <use xlink:href="#ma3a8dc944b" x="108.420313" y="36.323473" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_17">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end" x="101.420313" y="40.122692" transform="rotate(-0 101.420313 40.122692)">Low birth weight</text>
+     </g>
+    </g>
+   </g>
+   <g id="line2d_25">
+    <path d="M 318.673767 316.430433 
+L 195.238697 316.430433 
+" clip-path="url(#p28afe40d27)" style="fill: none; stroke: #b45f38; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_26">
+    <path d="M 318.673767 276.415153 
+L 253.271026 276.415153 
+" clip-path="url(#p28afe40d27)" style="fill: none; stroke: #b45f38; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_27">
+    <path d="M 318.673767 236.399873 
+L 271.956865 236.399873 
+" clip-path="url(#p28afe40d27)" style="fill: none; stroke: #b45f38; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_28">
+    <path d="M 318.673767 196.384593 
+L 296.075902 196.384593 
+" clip-path="url(#p28afe40d27)" style="fill: none; stroke: #b45f38; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_29">
+    <path d="M 318.673767 156.369313 
+L 335.120565 156.369313 
+" clip-path="url(#p28afe40d27)" style="fill: none; stroke: #287a72; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_30">
+    <path d="M 318.673767 116.354033 
+L 403.565815 116.354033 
+" clip-path="url(#p28afe40d27)" style="fill: none; stroke: #287a72; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_31">
+    <path d="M 318.673767 76.338753 
+L 442.66268 76.338753 
+" clip-path="url(#p28afe40d27)" style="fill: none; stroke: #287a72; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_32">
+    <path d="M 318.673767 36.323473 
+L 531.739649 36.323473 
+" clip-path="url(#p28afe40d27)" style="fill: none; stroke: #287a72; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_33">
+    <path d="M 318.673767 330.435781 
+L 318.673767 22.318125 
+" clip-path="url(#p28afe40d27)" style="fill: none; stroke-dasharray: 5.55,2.4; stroke-dashoffset: 0; stroke: #88919b; stroke-width: 1.5"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 108.420313 330.435781 
+L 108.420313 22.318125 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 108.420312 330.435781 
+L 611.200312 330.435781 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="PathCollection_1">
+    <defs>
+     <path id="ma7d623a657" d="M 0 3.24037 
+C 0.859356 3.24037 1.683631 2.898944 2.291288 2.291288 
+C 2.898944 1.683631 3.24037 0.859356 3.24037 0 
+C 3.24037 -0.859356 2.898944 -1.683631 2.291288 -2.291288 
+C 1.683631 -2.898944 0.859356 -3.24037 0 -3.24037 
+C -0.859356 -3.24037 -1.683631 -2.898944 -2.291288 -2.291288 
+C -2.898944 -1.683631 -3.24037 -0.859356 -3.24037 0 
+C -3.24037 0.859356 -2.898944 1.683631 -2.291288 2.291288 
+C -1.683631 2.898944 -0.859356 3.24037 0 3.24037 
+z
+" style="stroke: #b45f38"/>
+    </defs>
+    <g clip-path="url(#p28afe40d27)">
+     <use xlink:href="#ma7d623a657" x="195.238697" y="316.430433" style="fill: #b45f38; stroke: #b45f38"/>
+    </g>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: end" x="186.097242" y="318.508558" transform="rotate(-0 186.097242 318.508558)">-0.041</text>
+   </g>
+   <g id="PathCollection_2">
+    <g clip-path="url(#p28afe40d27)">
+     <use xlink:href="#ma7d623a657" x="253.271026" y="276.415153" style="fill: #b45f38; stroke: #b45f38"/>
+    </g>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: end" x="244.129572" y="278.493278" transform="rotate(-0 244.129572 278.493278)">-0.021</text>
+   </g>
+   <g id="PathCollection_3">
+    <g clip-path="url(#p28afe40d27)">
+     <use xlink:href="#ma7d623a657" x="271.956865" y="236.399873" style="fill: #b45f38; stroke: #b45f38"/>
+    </g>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: end" x="262.815411" y="238.477998" transform="rotate(-0 262.815411 238.477998)">-0.015</text>
+   </g>
+   <g id="PathCollection_4">
+    <g clip-path="url(#p28afe40d27)">
+     <use xlink:href="#ma7d623a657" x="296.075902" y="196.384593" style="fill: #b45f38; stroke: #b45f38"/>
+    </g>
+   </g>
+   <g id="text_21">
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: end" x="286.934447" y="198.462718" transform="rotate(-0 286.934447 198.462718)">-0.007</text>
+   </g>
+   <g id="PathCollection_5">
+    <defs>
+     <path id="mae7c188c7b" d="M 0 3.24037 
+C 0.859356 3.24037 1.683631 2.898944 2.291288 2.291288 
+C 2.898944 1.683631 3.24037 0.859356 3.24037 0 
+C 3.24037 -0.859356 2.898944 -1.683631 2.291288 -2.291288 
+C 1.683631 -2.898944 0.859356 -3.24037 0 -3.24037 
+C -0.859356 -3.24037 -1.683631 -2.898944 -2.291288 -2.291288 
+C -2.898944 -1.683631 -3.24037 -0.859356 -3.24037 0 
+C -3.24037 0.859356 -2.898944 1.683631 -2.291288 2.291288 
+C -1.683631 2.898944 -0.859356 3.24037 0 3.24037 
+z
+" style="stroke: #287a72"/>
+    </defs>
+    <g clip-path="url(#p28afe40d27)">
+     <use xlink:href="#mae7c188c7b" x="335.120565" y="156.369313" style="fill: #287a72; stroke: #287a72"/>
+    </g>
+   </g>
+   <g id="text_22">
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start" x="344.262019" y="158.447438" transform="rotate(-0 344.262019 158.447438)">+0.005</text>
+   </g>
+   <g id="PathCollection_6">
+    <g clip-path="url(#p28afe40d27)">
+     <use xlink:href="#mae7c188c7b" x="403.565815" y="116.354033" style="fill: #287a72; stroke: #287a72"/>
+    </g>
+   </g>
+   <g id="text_23">
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start" x="412.70727" y="118.432158" transform="rotate(-0 412.70727 118.432158)">+0.028</text>
+   </g>
+   <g id="PathCollection_7">
+    <g clip-path="url(#p28afe40d27)">
+     <use xlink:href="#mae7c188c7b" x="442.66268" y="76.338753" style="fill: #287a72; stroke: #287a72"/>
+    </g>
+   </g>
+   <g id="text_24">
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start" x="451.804134" y="78.416878" transform="rotate(-0 451.804134 78.416878)">+0.041</text>
+   </g>
+   <g id="PathCollection_8">
+    <g clip-path="url(#p28afe40d27)">
+     <use xlink:href="#mae7c188c7b" x="531.739649" y="36.323473" style="fill: #287a72; stroke: #287a72"/>
+    </g>
+   </g>
+   <g id="text_25">
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start" x="540.881103" y="38.401598" transform="rotate(-0 540.881103 38.401598)">+0.070</text>
+   </g>
+   <g id="text_26">
+    <text style="font-weight: 700; font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start" x="108.420313" y="16.318125" transform="rotate(-0 108.420313 16.318125)">B. Clinical task heterogeneity</text>
+   </g>
+  </g>
+  <g id="text_27">
+   <text style="font-size: 8px; font-family: 'DejaVu Sans'" transform="translate(64.296312 399.245656)">Each dot is a task-mean contrast, not a patient-level confidence interval.</text>
+   <text style="font-size: 8px; font-family: 'DejaVu Sans'" transform="translate(64.296312 408.847844)">The VAT endpoints come from the same source cohort.</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p28afe40d27">
+   <rect x="108.420313" y="22.318125" width="502.78" height="308.117656"/>
+  </clipPath>
+ </defs>
+</svg>
