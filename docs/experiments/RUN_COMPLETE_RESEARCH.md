@@ -189,11 +189,11 @@ the AWS environment before assuming the evaluation can finish.
 ### 1. Local, non-billable preflight (no upload)
 
 From the exact experiment branch, on the same Mac that holds
-\`artifacts/manifests\`, \`artifacts/results/aws_full_pretrain\`,
-\`artifacts/results/aws_v2_pretrain\`, and the verified 11-case
-\`artifacts/results/e1_e12/training\` directory:
+`artifacts/manifests`, `artifacts/results/aws_full_pretrain`,
+`artifacts/results/aws_v2_pretrain`, and the verified 11-case
+`artifacts/results/e1_e12/training` directory:
 
-\`\`\`bash
+```bash
 cd ~/nanoMaternalPFN
 git switch research/e1-e12-complete-experiment-suite
 git pull --ff-only
@@ -203,16 +203,16 @@ export AWS_DEFAULT_REGION=us-east-1
 export SAGEMAKER_BUCKET=sagemaker-us-east-1-355119164071
 export SAGEMAKER_ROLE_ARN="$(aws sagemaker describe-training-job --training-job-name nmpfn-e2-reference-20261115-023418 --region us-east-1 --query RoleArn --output text)"
 sh scripts/experiments/run_full_research.sh aws-eval-plan
-\`\`\`
+```
 
 The plan refuses incomplete frozen or trained source inputs and prints the
 input SHA256 fingerprint without contacting SageMaker or uploading the files.
 
 ### 2. Submit one billable full SageMaker evaluation job
 
-\`\`\`bash
+```bash
 sh scripts/experiments/run_full_research.sh aws-eval-submit
-\`\`\`
+```
 
 Only submit if your authorized S3 bucket has appropriate data access controls
 and encryption. Frozen clinical research datasets, predictions, true test
@@ -223,11 +223,11 @@ quota, and budget before executing the billable command.
 
 The command uploads exactly the verified frozen sources, controlled training
 checkpoints, and original baseline weights under an immutable SHA256 prefix,
-then uses one \`ml.g5.2xlarge\` SageMaker job with the full evaluator.
+then uses one `ml.g5.2xlarge` SageMaker job with the full evaluator.
 The job is independent of the original completed 11 SageMaker training jobs.
 This is a **single large evaluation job**, not 11 further model-training
 jobs. The submission receipt is recorded at
-\`artifacts/results/e1_e12/aws_full_evaluation_job.json\`.
+`artifacts/results/e1_e12/aws_full_evaluation_job.json`.
 
 The job is resumable on SageMaker via its private S3 checkpoint prefix; the
 earlier training jobs are not retrained. If a submission fails after AWS job
@@ -237,19 +237,19 @@ creation, check SageMaker directly before attempting another paid launch.
 
 Check the named evaluation job returned by the submission command:
 
-\`\`\`bash
+```bash
 aws sagemaker describe-training-job --training-job-name THE_RECORDED_EVALUATION_JOB --region us-east-1 --query '{Status:TrainingJobStatus,Reason:FailureReason,Output:ModelArtifacts.S3ModelArtifacts}' --output json
-\`\`\`
+```
 
-After AWS reports \`Completed\`, use:
+After AWS reports `Completed`, use:
 
-\`\`\`bash
+```bash
 sh scripts/experiments/run_full_research.sh aws-eval-download
-\`\`\`
+```
 
-The receipt, raw \`model.tar.gz\`, original verified phase results, and
+The receipt, raw `model.tar.gz`, original verified phase results, and
 restricted prediction arrays are saved **separately** under
-\`artifacts/results/e1_e12/aws_evaluation_received/\`, preserving original
+`artifacts/results/e1_e12/aws_evaluation_received/`, preserving original
 SageMaker execution paths. Never rewrite experimental provenance to make an
 AWS result appear to have been obtained locally. The download verifies the
 recorded input fingerprint and the nine completed retrospective phase gates.
