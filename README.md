@@ -6,9 +6,20 @@ nanoMaternalPFN studies whether a compact **Prior-Data Fitted Network (PFN)**, p
 
 The core implementation uses **cell-wise alternating feature and patient attention**, a **missingness-aware input encoder**, and a masked context/query interface. The intended scientific contributions are the *prior design, controlled ablations, leakage-safe clinical evaluation, and real-device efficiency study*—not a claim of inventing the underlying PFN backbone.
 
-> **Status: research implementation.** Code and automated unit tests are available. No finalized pretrained weights, clinical validation results, seven-dataset benchmark scores, reproducible INT8/KV-cache memory measurements, or Android performance claims are released. **Not for clinical diagnosis, triage, treatment or patient-facing use.**
+> **Status: exploratory research; not for clinical use.** The completed C1-C6 SageMaker experiment and measured retrospective eight-task benchmark are documented in [the 15 November 2026 results release](research/c1_c6_20261113/README.md). These results do **not** establish prospective clinical safety or statistical superiority over TabPFN v2. Validated INT8/KV-cache measurements and Android performance remain future work. **Not for clinical diagnosis, triage, treatment or patient-facing use.**
 
 ![Original nanoMaternalPFN architecture diagram](assets/architecture.png)
+
+## Completed C1-C6 experiment (15 November 2026)
+
+The full 40-trajectory, 160-budget-configuration synthetic study, 25,000-step student distillation, and eight-task frozen retrospective benchmark completed on SageMaker. The results include **10,736 measured context-draw rows** over **16 methods**, and seven underlying source cohorts.
+
+- Three-expert Adaptive Tiny: **0.7075** eight-task macro AUROC; TabPFN v2 Default: **0.7001**.
+- Seven-source-cohort paired difference: **+0.0036** (exploratory 95% cluster bootstrap interval **[-0.0200, +0.0314]**); superiority is **not established**.
+- TabPFN v2 Default performs better in macro accuracy, Brier and ECE15 calibration.
+- Source report and statistical tables: [C1-C6 results](research/c1_c6_20261113/README.md).
+
+These exploratory retrospective findings must not be presented as a validated clinical device or a prospective benchmark.
 
 ## Highlights
 
