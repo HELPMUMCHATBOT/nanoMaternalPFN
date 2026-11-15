@@ -107,7 +107,7 @@ Both complete research-scale synthetic prior archives have now been **generated 
 | `generic_prior_200k.h5` | 200,000 | Generic synthetic prior | [Manifest](artifacts/manifests/full_synthetic_priors_400k.json) |
 | `maternal_mixture_prior_200k.h5` | 200,000 | 140,083 maternal / 59,917 generic tasks | [Manifest](artifacts/manifests/full_synthetic_priors_400k.json) |
 
-Each archive is 3,095,890,480 bytes. HDF5 completion markers and selected table/label shapes were validated, along with replay at each 16–512 context budget. The large HDF5 bytes are **not stored in Git**; use the manifest to verify transferred archives. Full-scale GPU *training* on these tasks remains pending, and generated tasks do not establish clinical performance.
+Each archive is 3,095,890,480 bytes. HDF5 completion markers and selected table/label shapes were validated, along with replay at each 16–512 context budget. The large HDF5 bytes are **not stored in Git**; use the manifest to verify transferred archives. Subsequent v1/v2 GPU training and the full C1-C6 study have completed; see [the measured retrospective study](research/c1_c6_20261113/README.md). Synthetic generation and retrospective testing do not establish prospective clinical safety or performance.
 
 ## Synthetic prior and pretraining
 
