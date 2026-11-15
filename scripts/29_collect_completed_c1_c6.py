@@ -57,7 +57,7 @@ def sha256(path):
 def split_s3(uri):
     if not uri.startswith("s3://") or "/" not in uri[5:]:
         raise ValueError("expected S3 object URI")
-    return uri[5:].split("/",1)
+    return tuple(uri[5:].split("/",1))
 
 
 def safe_extract(archive, dest):
