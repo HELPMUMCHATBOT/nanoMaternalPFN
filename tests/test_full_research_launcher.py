@@ -127,6 +127,8 @@ def test_distill_resume_uses_optimizer_and_not_best_only():
 
 
 def test_local_dns_failure_retries_status_without_submitting(tmp_path):
+    import pytest
+    pytest.importorskip("botocore")
     from botocore.exceptions import EndpointConnectionError
     controller=module("dns_monitor",ROOT/"scripts"/"28_run_complete_c1_c6_autoresume.py")
     class Client:
