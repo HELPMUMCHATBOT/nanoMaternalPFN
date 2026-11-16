@@ -23,6 +23,7 @@ from pathlib import Path
 from .common import load_frozen,sha256,write_json
 from .predictors import checkpoint,EXPERTS
 from .training_matrix import make_matrix,case_command
+from .checkpoint_integrity import validate_case_checkpoint
 
 TASKS=('uci_maternal_risk','vat_gdm','vat_delivery','low_birth_weight',
        'cardiotocography','pima_diabetes','tpehg_preterm','ctu_cord_acidemia')
@@ -79,6 +80,7 @@ def full_training(case_root,device,confirmed,force_resume=True):
                 raise RuntimeError('Previously completed case has different factors: '+case['id'])
             if int(json.loads(done.read_text()).get('steps_completed',-1))!=f['steps']:
                 raise RuntimeError('Training completion steps differ from experiment matrix: '+case['id'])
+            validate_case_checkpoint(case,case_root/case['id'])
             print('PRESERVED COMPLETE FULL TRAINING',case['id'],flush=True)
             continue
         cmd=case_command(case,case_root,device)
@@ -87,6 +89,7 @@ def full_training(case_root,device,confirmed,force_resume=True):
         subprocess.run(cmd,check=True)
         if not done.is_file() or not best.is_file():
             raise RuntimeError('Full training did not finish: '+case['id'])
+        validate_case_checkpoint(case,case_root/case['id'])
 
 
 def trained_groups(training_dir,require_all):
@@ -101,6 +104,7 @@ def trained_groups(training_dir,require_all):
         obj=json.loads(done.read_text())
         if obj.get('steps_completed')!=case['factors']['steps']:
             raise RuntimeError('Incomplete step budget for '+case['id'])
+        validate_case_checkpoint(case,base)
         key=case['experiment']
         if key=='E2':groups['E2'][case['id']]=str(best.resolve())
         if key=='E7':groups['E7'][case['id']]=str(best.resolve())
