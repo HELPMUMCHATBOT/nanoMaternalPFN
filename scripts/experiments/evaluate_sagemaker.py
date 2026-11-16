@@ -116,7 +116,8 @@ def main() -> None:
     cpu_env["NMPFN_EVAL_DEVICE"] = "cpu"
     cpu_env["OMP_NUM_THREADS"] = "1"
     cpu_env["MKL_NUM_THREADS"] = "1"
-    cpu_env["NMPFN_CPU_XGBOOST_OVERLAY"] = str(overlay)
+    from scripts.experiments.cpu_xgboost import cpu_overlay_env
+    cpu_env = cpu_overlay_env(cpu_env, overlay)
     cpu_probe = [
         sys.executable, "-m", "scripts.experiments.profile_matched",
         "--manifest", "artifacts/manifests/uci_maternal_risk.json",
