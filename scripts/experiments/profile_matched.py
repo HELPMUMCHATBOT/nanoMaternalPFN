@@ -110,7 +110,6 @@ def main(argv=None):
      # Do not change libraries for E3 and the other benchmark methods.
      if method=='xgboost' and os.environ.get('NMPFN_CPU_XGBOOST_OVERLAY'):
        from .cpu_xgboost import cpu_overlay_env
-       from pathlib import Path
        env=cpu_overlay_env(env,Path(os.environ['NMPFN_CPU_XGBOOST_OVERLAY']))
      proc=subprocess.run(cmd,capture_output=True,text=True,env=env)
      if proc.returncode:raise RuntimeError(f'{method} isolated benchmark failed:\n{proc.stderr[-4000:]}')
