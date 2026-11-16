@@ -106,6 +106,12 @@ def main(argv=None):
           '--warmup',str(args.warmup),'--repeats',str(args.repeats),
           '--method',method,'--out',str(args.out.parent/(method+'.json'))]
      env=os.environ.copy();env['CUDA_VISIBLE_DEVICES']='';env['NMPFN_EVAL_DEVICE']='cpu';env['OMP_NUM_THREADS']='1';env['MKL_NUM_THREADS']='1'
+     # Only XGBoost loads the matching official CPU-only distribution.
+     # Do not change libraries for E3 and the other benchmark methods.
+     if method=='xgboost' and os.environ.get('NMPFN_CPU_XGBOOST_OVERLAY'):
+       from .cpu_xgboost import cpu_overlay_env
+       from pathlib import Path
+       env=cpu_overlay_env(env,Path(os.environ['NMPFN_CPU_XGBOOST_OVERLAY']))
      proc=subprocess.run(cmd,capture_output=True,text=True,env=env)
      if proc.returncode:raise RuntimeError(f'{method} isolated benchmark failed:\n{proc.stderr[-4000:]}')
      outputs.append(json.loads((args.out.parent/(method+'.json')).read_text()))
