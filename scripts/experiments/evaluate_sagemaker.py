@@ -100,6 +100,14 @@ def main() -> None:
     env["NMPFN_EVAL_DEVICE"] = "cuda"
     env["OMP_NUM_THREADS"] = "4"
     env["MKL_NUM_THREADS"] = "4"
+    # Keep the GPU-enabled xgboost wheel for existing E3 results.
+    # Use a verified matching-version official CPU-only wheel solely for
+    # E4's isolated xgboost subprocess, where CUDA visibility is disabled.
+    from scripts.experiments.cpu_xgboost import prepare_cpu_overlay
+    overlay = Path("/opt/ml/e4_cpu_xgboost")
+    cpu_build = prepare_cpu_overlay(overlay)
+    env["NMPFN_CPU_XGBOOST_OVERLAY"] = str(overlay)
+    write_json(ckpt_dir / "E4_CPU_XGBOOST_RUNTIME.json", cpu_build)
     # Fail before the long retrospective sweep if the exact isolated CPU
     # benchmark path cannot fit XGBoost on the frozen, hash-checked context.
     # This uses the study's real frozen data, not fabricated clinical records.
@@ -108,6 +116,7 @@ def main() -> None:
     cpu_env["NMPFN_EVAL_DEVICE"] = "cpu"
     cpu_env["OMP_NUM_THREADS"] = "1"
     cpu_env["MKL_NUM_THREADS"] = "1"
+    cpu_env["NMPFN_CPU_XGBOOST_OVERLAY"] = str(overlay)
     cpu_probe = [
         sys.executable, "-m", "scripts.experiments.profile_matched",
         "--manifest", "artifacts/manifests/uci_maternal_risk.json",
