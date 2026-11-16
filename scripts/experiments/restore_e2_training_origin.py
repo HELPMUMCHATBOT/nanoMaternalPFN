@@ -3,7 +3,12 @@
 
 The 2026-11-16 audit established that:
   * Original completed training model: ae3e99908c9f... (best step 3750).
-  * Local corrupted/stale model:      e63a70c7bea3... (step 1500).
+  * Prior mismatched model:          e63a70c7bea3... (step 1500).
+  * Additional local variant:        5d3408708a0a... (step 1750).
+
+A third local variant was observed after the earlier dry-run. The operator
+must explicitly supply its audited SHA via --expected-local-sha; the exact
+local bytes are backed up before the authoritative model is restored.
   * Eight frozen clinical datasets and 59 other staging files are unchanged.
 
 Default mode is read-only. Explicit --apply takes an immutable backup of the
@@ -81,9 +86,20 @@ def restore_local(
         raise RuntimeError("Original SageMaker model checksum does not match authoritative SHA256")
     if not target.is_file() or target.is_symlink():
         raise RuntimeError("Local E2 reference model missing or symlinked; refusing restoration")
-    local_sha = digest_file(target)
+    # Capture exactly the inspected bytes. Never create a backup from a later
+    # potentially changed file version.
+    before = target.stat()
+    local_bytes = target.read_bytes()
+    after = target.stat()
+    if (before.st_mtime_ns, before.st_size, before.st_ino) != (
+            after.st_mtime_ns, after.st_size, after.st_ino):
+        raise RuntimeError("Local E2 model changed during read; stop writers and retry")
+    local_sha = digest_bytes(local_bytes)
     if local_sha == original_sha:
         return {"status": "already_authentic", "local_sha256": local_sha}
+    if (len(expected_stale) != 64 or
+            any(c not in "0123456789abcdef" for c in expected_stale)):
+        raise RuntimeError("Expected local checkpoint SHA must be 64 lowercase hex characters")
     if local_sha != expected_stale:
         raise RuntimeError(f"Unexpected local E2 reference SHA256: {local_sha}; refusing overwrite")
     backup = backup_dir / f"best.inference.{local_sha}.pt"
@@ -92,13 +108,19 @@ def restore_local(
     if not apply:
         return result
     backup_dir.mkdir(parents=True, exist_ok=True)
+    if backup.is_symlink():
+        raise RuntimeError("E2 backup is a symlink; refusing restoration")
     if backup.exists():
         if digest_file(backup) != local_sha:
             raise RuntimeError("Existing E2 backup path has conflicting bytes")
     else:
-        atomic_write_bytes(backup, target.read_bytes())
+        atomic_write_bytes(backup, local_bytes)
         if digest_file(backup) != local_sha:
             raise RuntimeError("E2 backup verification failed")
+    # Best-effort concurrency check: stop any process syncing or writing
+    # checkpoints before invoking this command.
+    if target.is_symlink() or digest_file(target) != local_sha:
+        raise RuntimeError("Local E2 checkpoint changed since snapshot; backup preserved; refusing overwrite")
     atomic_write_bytes(target, original)
     if digest_file(target) != original_sha:
         atomic_write_bytes(target, backup.read_bytes())
@@ -150,6 +172,8 @@ def input_fingerprint(repo: Path) -> tuple[str, int]:
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--apply", action="store_true", help="Explicitly restore one backed-up E2 model")
+    p.add_argument("--expected-local-sha", default=STALE_SHA,
+                   help="Exact SHA256 from read-only audit of local checkpoint; refuses any other local version")
     p.add_argument("--job-name", default=DEFAULT_JOB)
     p.add_argument("--region", default="us-east-1")
     args = p.parse_args()
@@ -160,10 +184,11 @@ def main() -> None:
     model, source = source_from_training_job(region=args.region, job_name=args.job_name)
     # Both CONFIG.json and COMPLETE.json stay unchanged, which is correct:
     # the authoritative model matches their completed synthetic training run.
-    result = restore_local(target, backup_dir, model, apply=args.apply)
+    result = restore_local(target, backup_dir, model, apply=args.apply,
+                           expected_stale=args.expected_local_sha)
     if not args.apply and result["status"] == "would_restore":
         print(json.dumps({"mode": "DRY_RUN", **result, "origin_job": DEFAULT_JOB}, indent=2))
-        print("To restore after review: repeat with --apply; no data was changed.")
+        print("To restore after review: repeat with --apply and the same --expected-local-sha; no data was changed.")
         return
     try:
         complete_matrix = validate_full_matrix(REPO / REL_TRAINING)
