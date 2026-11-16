@@ -100,6 +100,24 @@ def main() -> None:
     env["NMPFN_EVAL_DEVICE"] = "cuda"
     env["OMP_NUM_THREADS"] = "4"
     env["MKL_NUM_THREADS"] = "4"
+    # Fail before the long retrospective sweep if the exact isolated CPU
+    # benchmark path cannot fit XGBoost on the frozen, hash-checked context.
+    # This uses the study's real frozen data, not fabricated clinical records.
+    cpu_env = env.copy()
+    cpu_env["CUDA_VISIBLE_DEVICES"] = ""
+    cpu_env["NMPFN_EVAL_DEVICE"] = "cpu"
+    cpu_env["OMP_NUM_THREADS"] = "1"
+    cpu_env["MKL_NUM_THREADS"] = "1"
+    cpu_probe = [
+        sys.executable, "-m", "scripts.experiments.profile_matched",
+        "--manifest", "artifacts/manifests/uci_maternal_risk.json",
+        "--context", "16", "--method", "xgboost",
+        "--warmup", "1", "--repeats", "10",
+        "--out", "artifacts/results/e1_e12/E4_preflight_xgboost.json",
+    ]
+    print("VERIFY REAL FROZEN XGBOOST CPU BENCHMARK FIRST", flush=True)
+    subprocess.run(cpu_probe, check=True, cwd=workspace, env=cpu_env)
+    print("PASS: real frozen XGBoost CPU benchmark", flush=True)
     cmd = [sys.executable, "-m", "scripts.experiments.run_complete_study",
            "--phase", "evaluate", "--require-controlled", "--quantize",
            "--n-search", "8", "--patient-bootstraps", "2000",
