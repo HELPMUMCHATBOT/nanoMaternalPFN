@@ -50,3 +50,31 @@ def test_unexpected_local_hash_fails_without_touching_file(tmp_path):
                       expected_stale=__import__("hashlib").sha256(b"stale").hexdigest())
     assert target.read_bytes() == b"unexpected-version"
     assert not (tmp_path/"backups").exists()
+
+
+def test_third_audited_version_requires_exact_sha_and_is_preserved(tmp_path):
+    from hashlib import sha256
+    original, third = b"verified-sagemaker-test-bytes", b"unexpected-third-model-bytes"
+    path = tmp_path / "best.inference.pt"
+    path.write_bytes(third)
+    third_sha = sha256(third).hexdigest()
+    original_sha = sha256(original).hexdigest()
+    backup_dir = tmp_path / "immutable_backups"
+
+    with pytest.raises(RuntimeError, match="Unexpected local E2"):
+        restore_local(path, backup_dir, original, apply=True,
+                      expected_original=original_sha,
+                      expected_stale=sha256(b"old-second-version").hexdigest())
+    assert path.read_bytes() == third
+    assert not backup_dir.exists()
+
+    dry = restore_local(path, backup_dir, original, apply=False,
+                        expected_original=original_sha, expected_stale=third_sha)
+    assert dry["status"] == "would_restore"
+    assert not backup_dir.exists()
+
+    applied = restore_local(path, backup_dir, original, apply=True,
+                            expected_original=original_sha, expected_stale=third_sha)
+    assert applied["status"] == "restored_pending_full_matrix_audit"
+    assert path.read_bytes() == original
+    assert Path(applied["backup_path"]).read_bytes() == third
