@@ -9,7 +9,7 @@ import tarfile
 import pytest
 
 from scripts.experiments.download_aws_full_evaluation import (
-    extract_evaluation_archive, verify_measured_results, REQUIRED
+    extract_evaluation_archive, verify_measured_results, publish_verified_extraction, REQUIRED
 )
 
 
@@ -122,3 +122,55 @@ def test_different_fingerprint_rejected(tmp_path):
                     "verified_experiments": list(REQUIRED)}))
     with pytest.raises(RuntimeError, match="fingerprint"):
         verify_measured_results(staging, "expected")
+
+
+
+def test_nonempty_partial_requires_explicit_recovery(tmp_path):
+    measured = tmp_path / "measured"
+    measured.mkdir()
+    (measured / "old.json").write_text("earlier incomplete extraction")
+    staging = tmp_path / "fresh"
+    staging.mkdir()
+    (staging / "AWS_EVALUATION_PROVENANCE.json").write_text("new verified evidence")
+    with pytest.raises(RuntimeError, match="recover-partial"):
+        publish_verified_extraction(staging, measured)
+    assert (measured / "old.json").read_text() == "earlier incomplete extraction"
+    assert staging.is_dir()
+
+
+def test_explicit_recovery_preserves_partial_and_installs_verified_staging(tmp_path):
+    measured = tmp_path / "measured"
+    measured.mkdir()
+    (measured / "old.json").write_text("earlier incomplete extraction")
+    staging = tmp_path / "fresh"
+    staging.mkdir()
+    (staging / "new.json").write_text("new verified evidence")
+    backup = publish_verified_extraction(staging, measured, recover_partial=True)
+    assert backup is not None and backup.parent == tmp_path
+    assert backup.name.startswith("measured.partial.")
+    assert (backup / "old.json").read_text() == "earlier incomplete extraction"
+    assert (measured / "new.json").read_text() == "new verified evidence"
+    assert not staging.exists()
+
+
+def test_empty_previous_measured_folder_is_cleanly_replaced(tmp_path):
+    measured = tmp_path / "measured"
+    measured.mkdir()
+    staging = tmp_path / "fresh"
+    staging.mkdir()
+    (staging / "file").write_text("verified")
+    assert publish_verified_extraction(staging, measured) is None
+    assert (measured / "file").read_text() == "verified"
+
+
+def test_symlinked_destination_never_replaced(tmp_path):
+    external = tmp_path / "external"
+    external.mkdir()
+    measured = tmp_path / "measured"
+    measured.symlink_to(external, target_is_directory=True)
+    staging = tmp_path / "fresh"
+    staging.mkdir()
+    with pytest.raises(RuntimeError, match="symlinked"):
+        publish_verified_extraction(staging, measured, recover_partial=True)
+    assert measured.is_symlink()
+    assert staging.is_dir()
