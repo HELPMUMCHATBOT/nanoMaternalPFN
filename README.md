@@ -6,9 +6,18 @@ nanoMaternalPFN studies whether a compact **Prior-Data Fitted Network (PFN)**, p
 
 The core implementation uses **cell-wise alternating feature and patient attention**, a **missingness-aware input encoder**, and a masked context/query interface. The intended scientific contributions are the *prior design, controlled ablations, leakage-safe clinical evaluation, and real-device efficiency study*—not a claim of inventing the underlying PFN backbone.
 
-> **Status: research implementation.** Code and automated unit tests are available. No finalized pretrained weights, clinical validation results, seven-dataset benchmark scores, reproducible INT8/KV-cache memory measurements, or Android performance claims are released. **Not for clinical diagnosis, triage, treatment or patient-facing use.**
+> **Status: research-only, retrospective evidence released.** Code, automated tests, and aggregate results for nine completed E1–E12 research phases are available on this branch. The study uses eight frozen retrospective tasks drawn from seven underlying source cohorts; it does **not** establish prospective clinical validation, independently recruited external-cohort confirmation, native Android/ARM performance, or regulatory clearance. The published evidence package contains no patient-level rows, individual predictions, or model weights. **Not for clinical diagnosis, triage, treatment or patient-facing use.**
 
 ![Original nanoMaternalPFN architecture diagram](assets/architecture.png)
+
+## Latest verified retrospective evidence (16–17 November 2026)
+
+The SageMaker evaluation `nmpfn-eval-20261116-164544` completed **nine measured research phases** (E2, E3, E4, E5, E6, E7, E8, E10, E11). The [verified evidence package](docs/paper/e1_e12_verified_20261116/README.md) contains two paper briefs, 13 figures in PNG and SVG, 12 CSV statistical tables, provenance, and a reproducible analysis script.
+
+- **Architecture and retrospective clinical transfer:** [Paper 1 evidence brief](docs/paper/e1_e12_verified_20261116/PAPER_1_EVIDENCE_BRIEF.md) and [seven figures](docs/paper/e1_e12_verified_20261116/figures/).
+- **x86 CPU inference and fixed-shape INT8 trade-offs:** [Paper 2 evidence brief](docs/paper/e1_e12_verified_20261116/PAPER_2_EVIDENCE_BRIEF.md), [six figures](docs/paper/e1_e12_verified_20261116/figures/), and [full statistical audit](docs/paper/e1_e12_verified_20261116/STATISTICAL_REPORT.md).
+
+These are **exploratory retrospective comparisons**, not proof of overall clinical superiority or model equivalence. None of 16 exploratory AUROC contrasts remained significant after Holm adjustment. Independent external recruitment (E1), physical Android/ARM study (E9), and prospective clinical evaluation (E12) were **not** completed.
 
 ## Highlights
 
@@ -182,9 +191,9 @@ assets/                           Original supplied PNG figures
 | Synthetic generic / maternal task sampling | Implemented |
 | Short synthetic training and checkpoint loading | Implemented; automated test |
 | Grouped frozen splits with SHA-256 | Implemented; automated test |
-| Classical baselines, AUROC, Brier and ECE | Implemented; real-world study not run |
+| Classical baselines, AUROC, Brier and ECE | Implemented; evaluated in the verified retrospective [E1–E12 evidence package](docs/paper/e1_e12_verified_20261116/README.md) |
 | Complete 2×2 pretrained ablation checkpoints | **Not released** |
-| Fully verified, licensed seven-task real-data portfolio | **Not assembled** |
+| Original proposed Open-7 dataset portfolio | **Not assembled as originally proposed**; separate eight-task retrospective suite was frozen and evaluated |
 | Mobile INT8 + true context KV caching | **Not implemented** |
 | Verified Android latency/RAM/energy benchmarks | **Not measured** |
 | Prospective external clinical validation | **Not conducted** |
