@@ -16,6 +16,8 @@ import json
 import shutil
 import tarfile
 import tempfile
+import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -122,12 +124,56 @@ def verify_measured_results(extracted: Path, expected_fingerprint: str) -> dict:
     return meta
 
 
+def publish_verified_extraction(staging: Path, extracted: Path, *, recover_partial: bool = False) -> Path | None:
+    """Install a verified extraction; preserve any earlier partial extraction.
+
+    This is invoked only AFTER both evidence and fingerprint validation.
+    The existing 'measured' tree is never deleted and any nonempty tree is
+    moved to a unique sibling path, only with explicit --recover-partial.
+    A failed final rename restores the old location.
+    """
+    if staging.is_symlink() or not staging.is_dir():
+        raise RuntimeError("Verified staging folder is missing or symlinked")
+    if extracted.is_symlink():
+        raise RuntimeError("Refusing to replace symlinked measured output")
+    backup = None
+    if extracted.exists():
+        if not extracted.is_dir():
+            raise RuntimeError("Refusing to overwrite non-directory measured output")
+        if any(extracted.iterdir()):
+            if not recover_partial:
+                raise RuntimeError(
+                    "Existing measured evaluation artifacts are not empty. "
+                    "Rerun aws-eval-download --recover-partial to preserve the "
+                    "previous extraction under a separate backup folder."
+                )
+            stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+            backup = extracted.parent / f"measured.partial.{stamp}.{uuid.uuid4().hex[:12]}"
+            if backup.exists() or backup.is_symlink():
+                raise RuntimeError("Recovery backup path already exists")
+            extracted.rename(backup)
+        else:
+            # Previous downloader left an empty folder. Safe to discard only
+            # that empty folder, never a folder containing user artifacts.
+            extracted.rmdir()
+    try:
+        staging.rename(extracted)
+    except Exception:
+        if backup is not None and not extracted.exists() and backup.exists():
+            backup.rename(extracted)
+        raise
+    return backup
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--job-file", type=Path,
                    default=Path("artifacts/results/e1_e12/aws_full_evaluation_job.json"))
     p.add_argument("--output", type=Path,
                    default=Path("artifacts/results/e1_e12/aws_evaluation_received"))
+    p.add_argument("--recover-partial", action="store_true",
+                   help="Preserve a previous partial measured folder under a unique backup; "
+                        "install only after verified fresh extraction")
     args = p.parse_args()
     if not args.job_file.is_file():
         raise FileNotFoundError(f"No recorded AWS evaluation submission: {args.job_file}")
@@ -155,21 +201,15 @@ def main() -> None:
         session.client("s3").download_file(
             parsed.netloc, parsed.path.lstrip("/"), str(archive_path))
     extracted = args.output / "measured"
-    if extracted.is_symlink() or (extracted.exists() and
-                                 (not extracted.is_dir() or any(extracted.iterdir()))):
-        raise RuntimeError("Refusing to overwrite existing measured evaluation artifacts")
-    # The previous downloader accidentally created a completely empty
-    # 'measured' directory before rejecting a normal tar directory entry.
-    # Do not remove it until AFTER the replacement has passed validation.
+    # The first downloader could leave a nonempty partial 'measured' tree.
+    # A recover operation keeps its exact bytes in a unique sibling folder,
+    # but only after the new extraction has passed all research checks.
     with tempfile.TemporaryDirectory(prefix=".measured-extract-", dir=args.output) as tmp:
         staging = Path(tmp) / "staging"
         extraction_stats = extract_evaluation_archive(archive_path, staging)
         meta = verify_measured_results(staging, job["fingerprint_sha256"])
-        if extracted.exists():
-            if extracted.is_symlink() or not extracted.is_dir() or any(extracted.iterdir()):
-                raise RuntimeError("Refusing to replace changed measured output")
-            extracted.rmdir()
-        staging.rename(extracted)
+        backup = publish_verified_extraction(staging, extracted,
+                                             recover_partial=args.recover_partial)
 
     write_json(args.output / "RECEIPT.json", {
         "sagemaker_job": job["job_name"],
@@ -179,11 +219,14 @@ def main() -> None:
         "input_fingerprint_sha256": meta["input_fingerprint_sha256"],
         "verified_phases": list(REQUIRED),
         "extraction": extraction_stats,
+        "previous_partial_extraction_backup": str(backup) if backup else None,
         "original_aws_execution_paths_preserved": True,
         "clinical_data_should_not_be_committed_to_public_git": True,
     })
     print("RETRIEVED VERIFIED FULL AWS EVALUATION", job["job_name"])
     print("Research output:", extracted)
+    if backup is not None:
+        print("PRESERVED PREVIOUS PARTIAL EXTRACTION:", backup)
     print("Artifact SHA256:", sha256(archive_path))
 
 
