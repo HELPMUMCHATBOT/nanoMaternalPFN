@@ -1,0 +1,72 @@
+\section{Implementation Details}\label{app:B}
+
+\subsection{Dataset preprocessing and frozen splits}\label{app:B.1}
+
+\textbf{Datasets and endpoints.} We evaluated eight retrospective classification tasks from seven source cohorts. The two PhysioNet visceral adipose tissue (VAT) tasks use the same Brazilian pregnancy cohort of 133 participants. We treat them as two endpoints from one source cohort when estimating across-cohort uncertainty. The UCI Maternal Health Risk task predicts the source's recorded RiskLevel category, a risk proxy derived from the recorded attributes. The Pima diabetes task serves as a nonmaternal transfer control \citep{ref59,ref61}. PhysioNet provides the clinical signal and maternal measurement releases used here \citep{ref57}.
+
+\Needspace{5\baselineskip}
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\PaperTableWidth}{\dimexpr\linewidth-36pt\relax}
+\begin{longtable}{@{}>{\raggedright\arraybackslash\hspace{0pt}}p{0.23711\PaperTableWidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.23711\PaperTableWidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.18557\PaperTableWidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.07216\PaperTableWidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.08247\PaperTableWidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.08247\PaperTableWidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.10309\PaperTableWidth}@{}}
+\caption{\textbf{Dataset sources, endpoints, and frozen evaluation sizes.} Predictor counts refer to the encoded feature matrix. Held-out sizes count rows. Context budgets count distinct predictor profiles per draw.}\label{tab:B.1}\\
+\toprule
+Task & Source and version & Endpoint & Classes & Predictors & Held-out rows & Context budgets \\
+\midrule
+\endfirsthead
+\multicolumn{7}{@{}l@{}}{\footnotesize Table B.1 (continued)}\\
+\toprule
+Task & Source and version & Endpoint & Classes & Predictors & Held-out rows & Context budgets \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+Maternal health risk & UCI Maternal Health Risk, ID 863 \citep{ref51} & Recorded low, medium, or high risk category & 3 & 6 & 285 & 16, 32, 64, 128, 256 \\
+Fetal state & UCI Cardiotocography, ID 193 \citep{ref52} & Expert-assigned fetal state (NSP), normal, suspect, or pathological & 3 & 21 & 639 & 16, 32, 64, 128, 256, 512 \\
+Gestational diabetes & PhysioNet Maternal VAT, v1.0.0 \citep{ref53} & Recorded gestational diabetes, yes or no & 2 & 10 & 40 & 16, 32, 64 \\
+Mode of delivery & PhysioNet Maternal VAT, v1.0.0 \citep{ref53} & Caesarean or vaginal delivery & 2 & 10 & 40 & 16, 32, 64 \\
+Low birth weight & MASS birthwt, Rdatasets CSV snapshot \citep{ref58} & Birth weight below 2,500 g & 2 & 8 & 59 & 16, 32, 64, 128 \\
+Preterm delivery & PhysioNet Term--Preterm EHG Database, v1.0.1 \citep{ref54} & Delivery at or before 37 weeks under the benchmark definition & 2 & 14 & 90 & 16, 32, 64, 128 \\
+Low umbilical arterial pH & PhysioNet CTU--UHB Intrapartum Cardiotocography Database, v1.0.0 \citep{ref55} & Umbilical arterial pH below 7.15 under the benchmark definition & 2 & 6 & 190 & 16, 32, 64 \\
+Pima diabetes & OpenML diabetes, ID 37, v1 \citep{ref60} & Recorded diabetes status & 2 & 8 & 231 & 16, 32, 64, 128, 256, 512 \\
+\end{longtable}
+\endgroup
+
+\textbf{Feature preparation and outcome leakage.} The adapters encoded categorical predictors as numeric indicators where applicable, cast the predictor matrices to float32, and encoded class labels as integers. For Pima, zeros in plasma glucose, diastolic blood pressure, skinfold thickness, insulin, and BMI were treated as missing values. We excluded the fetal-state target NSP and the secondary morphology label CLASS from UCI Cardiotocography predictors. For low birth weight, we removed the raw birth weight, the \texttt{low} target, and the row index. For both VAT tasks, we excluded the participant identifier, both endpoint columns, gestational age at delivery, and infant birth weight. Gestational age at the VAT measurement visit was retained and converted to fractional weeks. \emph{(\href{https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/blob/bd6041e72b9aaa9ee3e9ed7b26b285ec1977c433/src/nanomaternalpfn/data/open_sources.py}{Dataset adapters}.)}
+
+The Term--Preterm EHG task used recording-time header metadata, including gestational age at recording and one-hot encoded placental position. Delivery gestation and the outcome-derived Group and Premature fields were excluded from the predictors. The CTU--UHB task used six maternal variables available at entry into monitoring: age, gravidity, parity, diabetes, hypertension, and preeclampsia. Cord pH was used to construct the endpoint. Delivery mode, labor durations, fetal weight, Apgar scores, neonatal outcomes, and cardiotocography signal features were excluded. Records with missing pH or pH outside 6.5--8.0 were removed. Both PhysioNet tasks used tabular header data. \emph{(\href{https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/blob/bd6041e72b9aaa9ee3e9ed7b26b285ec1977c433/src/nanomaternalpfn/data/physionet_headers.py}{PhysioNet header adapters}.)}
+
+\textbf{Frozen splits and context draws.} We rounded the encoded predictors to six decimal places and hashed each row using only its predictor values. Rows with identical hashes were assigned to the same profile group, including profiles with discordant labels. A single group-wise split with seed 20261107 assigned 30\% of profile groups to the held-out partition. As a result, the held-out proportion is defined over groups and can differ from 30\% of the rows. Profile grouping used feature equality and did not establish patient identity. \emph{(Code and data: \href{https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/blob/bd6041e72b9aaa9ee3e9ed7b26b285ec1977c433/src/nanomaternalpfn/data/deduplicate.py}{Profile grouping} · \href{https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/blob/bd6041e72b9aaa9ee3e9ed7b26b285ec1977c433/src/nanomaternalpfn/data/freeze_splits.py}{Split implementation}.)}
+
+The held-out partition retains every row of its assigned profiles, while support draws give each selected profile one representative. These choices weight rows and profiles differently when profiles repeat. Grouping by predictor values does not guarantee participant-level separation when participant identifiers are unavailable. The follow-up audit reports per-task discordant-profile counts and compares the two weighting policies on identical predictions (Appendix~\ref{app:D}).
+
+At each feasible context budget \(b\), the split generator created 20 candidate draws using seeds \(20261107 + 1009b + i\), for \(i=0,\ldots,19\). Within each draw, it sampled \(b\) context groups without replacement and sampled one member row uniformly within each group, without conditioning on its label. The manifest stored the context indices, held-out indices, and SHA-256 digest of the prepared arrays. Methods evaluated on the same draw received the same rows. The development benchmark retained 671 eligible draws per standalone method across 34 task-by-budget cells, each reusing the fixed held-out partition for its task. The tuned classical comparison had 640 eligible draws per method because its cross-validation required at least two examples in every class represented in the context. \emph{(Code and data: \href{https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/blob/bd6041e72b9aaa9ee3e9ed7b26b285ec1977c433/scripts/experiments/run_predictions.py}{Evaluation runner} · \href{https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/blob/bd6041e72b9aaa9ee3e9ed7b26b285ec1977c433/docs/paper/e1_e12_verified_20261116/PROVENANCE.json}{Evaluation provenance}.)}
+
+
+\subsection{Training and model selection}
+The replay trainers used AdamW with \(\beta_1=0.9\), \(\beta_2=0.999\),
+\(\epsilon=10^{-8}\) and weight decay \(0.01\), with global gradient norm
+clipped at 1.0. The effective batch was 32 tasks over four microbatches
+of eight. Query cross-entropy was the training objective. The original
+v2 Tiny replay recipe used a constant learning rate of \(5\times10^{-4}\).
+The v2 Base schedule included a 250-update warmup to \(2\times10^{-4}\)
+and cosine decay. The replay and controlled runs used training seed
+20261107 and validation seed 20271008. Controlled runs evaluated 16
+synthetic tables at each of six context sizes every 250 steps, giving
+the six mean losses equal weight. The best synthetic losses selected
+the checkpoints in the controlled prior sweep. The separate 70\%
+controlled arm completed 5,000 updates and used weights at step 3,750.
+Appendix~\ref{app:F} documents synthetic task generation.
+
+\subsection{Reproduction}
+The repository contains the task-by-context metrics, architecture
+source revision, configuration receipts, checkpoint and input hashes,
+and a script that verifies the common task and budget keys and rebuilds the main
+comparison figures. Rerunning predictions requires the original weights
+and matching frozen task arrays in addition to the published aggregate
+metrics. The dataset and archive manifests identify the inputs for
+each historical experiment.

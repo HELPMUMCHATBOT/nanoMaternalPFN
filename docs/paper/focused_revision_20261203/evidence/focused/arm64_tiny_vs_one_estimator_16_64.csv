@@ -1,0 +1,7 @@
+scope,comparison,method,reference,metric,rows,scale,sources,estimate,lo95,hi95
+16-64,tiny_vs_single,v2_generic_raw,tabpfn_one,auroc,471,difference,7,0.00391242428600129,-0.023194590051719918,0.032035097777236135
+16-64,tiny_vs_single,v2_generic_raw,tabpfn_one,accuracy,471,difference,7,-0.021604015320557245,-0.04388952793185813,-0.004234305643245145
+16-64,tiny_vs_single,v2_generic_raw,tabpfn_one,brier,471,difference,7,0.016218715918237786,-0.0043031166427723875,0.04117787515252046
+16-64,tiny_vs_single,v2_generic_raw,tabpfn_one,ece15,471,difference,7,0.017499866687748923,0.0035385613506342286,0.037140803937151565
+16-64,tiny_vs_single,v2_generic_raw,tabpfn_one,nll,471,difference,7,0.03097315869191118,-0.001909898801006391,0.07262763937655538
+16-64,tiny_vs_single,v2_generic_raw,tabpfn_one,signed_confidence_gap,471,difference,7,0.008136645345134839,-0.04046323447621859,0.040610972125966906

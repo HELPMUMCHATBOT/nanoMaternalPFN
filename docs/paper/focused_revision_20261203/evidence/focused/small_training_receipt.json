@@ -1,0 +1,93 @@
+{
+  "name": "Small Online 70",
+  "role": "new synthetic-only training pilot",
+  "training_seed": 20261202,
+  "validation_seed": 20261203,
+  "hardware": "CPU",
+  "torch": "2.5.1+cpu",
+  "numpy": "2.3.5",
+  "threads": 2,
+  "training_updates_completed": 1500,
+  "batch_tables": 4,
+  "training_table_presentations": 6000,
+  "validation_tables": 144,
+  "context_budgets": [
+    16,
+    32,
+    64
+  ],
+  "query_rows": 8,
+  "feature_range": [
+    5,
+    10
+  ],
+  "class_counts": [
+    2,
+    3
+  ],
+  "maternal_probability": 0.7,
+  "augmentations": [
+    "class permutation",
+    "feature sign flip"
+  ],
+  "architecture": {
+    "d_model": 128,
+    "n_heads": 4,
+    "n_layers": 4,
+    "mlp_hidden": 256,
+    "max_classes": 3,
+    "architecture": "pre_ln_v2",
+    "feature_encoder_type": "linear",
+    "normalization": "standard"
+  },
+  "parameter_count": 829827,
+  "optimizer": {
+    "name": "AdamW",
+    "lr": 0.0003,
+    "weight_decay": 0.01,
+    "clip_norm": 1.0
+  },
+  "selected_step": 1250,
+  "selected_by": "minimum fixed synthetic validation cross-entropy (earliest tie)",
+  "checkpoint_sha256": "d6651c12cef577c5aeec055744cb969de8bbd2198a918c6dd2606ed5ab6d4157",
+  "generator_sha256": "d99d87772b5622953932367efc6ee0e72191e208cd74ba89035998f52690843e",
+  "model_source_sha256": "5713a17370cedd6489ebf966812359977390ed3bc41b47bab232888a60178e0d",
+  "training_script_sha256": "2bfa248424eb89c61c752f2cdc7d69ab70739db84f0da90d5331197ee58dd478",
+  "history": [
+    {
+      "step": 0,
+      "cross_entropy": 0.89065307047632,
+      "accuracy": 0.4427083333333333
+    },
+    {
+      "step": 250,
+      "cross_entropy": 0.8523196313116286,
+      "accuracy": 0.5017361111111112
+    },
+    {
+      "step": 500,
+      "cross_entropy": 0.8187070414423943,
+      "accuracy": 0.5980902777777778
+    },
+    {
+      "step": 750,
+      "cross_entropy": 0.8459958848026063,
+      "accuracy": 0.5564236111111112
+    },
+    {
+      "step": 1000,
+      "cross_entropy": 0.7769579605923759,
+      "accuracy": 0.6197916666666666
+    },
+    {
+      "step": 1250,
+      "cross_entropy": 0.7588490297396978,
+      "accuracy": 0.6284722222222222
+    },
+    {
+      "step": 1500,
+      "cross_entropy": 0.7712547638350062,
+      "accuracy": 0.6119791666666666
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "paired_draws": 471,
+  "source_cohorts": 7,
+  "positive_auroc_cohort_effects": 2,
+  "negative_auroc_cohort_effects": 5,
+  "exact_cohort_sign_p_auroc": 0.453125,
+  "contrasts": {
+    "auroc": {
+      "difference": 0.004076108394879375,
+      "cohort_t_ci95": [
+        -0.034191434468640425,
+        0.04234365125839917
+      ],
+      "exact_sign_flip_p": 0.859375
+    },
+    "accuracy": {
+      "difference": -0.02104339398897908,
+      "cohort_t_ci95": [
+        -0.04871588356788846,
+        0.006629095589930304
+      ],
+      "exact_sign_flip_p": 0.078125
+    },
+    "brier": {
+      "difference": 0.01609354762619264,
+      "cohort_t_ci95": [
+        -0.015546248660608157,
+        0.047733343912993435
+      ],
+      "exact_sign_flip_p": 0.28125
+    },
+    "ece15": {
+      "difference": 0.017980533398002773,
+      "cohort_t_ci95": [
+        -0.004604076235597821,
+        0.04056514303160337
+      ],
+      "exact_sign_flip_p": 0.0625
+    }
+  }
+}

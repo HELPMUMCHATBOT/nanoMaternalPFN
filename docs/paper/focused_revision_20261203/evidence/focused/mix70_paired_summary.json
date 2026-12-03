@@ -1,0 +1,48 @@
+{
+  "checkpoint": "v2/tiny_mixture.best.inference.pt",
+  "checkpoint_sha256": "9925caf0c78c88ab34e89826bae669fd6342c234ce1c4fc2ae29494576ca640b",
+  "step": 3500,
+  "baseline": "single-estimator TabPFN v2, existing x86-64 replay",
+  "baseline_draw_csv_sha256": "58d50cba6aa556643635d975bc05bae2d172317838d106605c4cdce870c6d53e",
+  "baseline_checkpoint_sha256": "cf8c519c01eaf1613ee91239006d57b1c806ff5f23ac1aeb1315ba1015210e49",
+  "machine": "x86_64",
+  "torch": "2.5.1+cpu",
+  "paired_draws": 471,
+  "source_cohorts": 7,
+  "tiny_metrics": {
+    "auroc": 0.6867487814407325,
+    "accuracy": 0.7508654802093917,
+    "brier": 0.3614492379884153,
+    "ece15": 0.11567800606339507
+  },
+  "contrasts": {
+    "auroc": {
+      "difference": -0.0005453945935495296,
+      "cohort_t_ci95": [
+        -0.025383250210227696,
+        0.024292461023128636
+      ]
+    },
+    "accuracy": {
+      "difference": -0.015384627055576574,
+      "cohort_t_ci95": [
+        -0.03894562694538411,
+        0.008176372834230958
+      ]
+    },
+    "brier": {
+      "difference": 0.018151906577477204,
+      "cohort_t_ci95": [
+        -0.008312828604718547,
+        0.044616641759672955
+      ]
+    },
+    "ece15": {
+      "difference": 0.017408708968119125,
+      "cohort_t_ci95": [
+        -0.02097148962001064,
+        0.05578890755624889
+      ]
+    }
+  }
+}

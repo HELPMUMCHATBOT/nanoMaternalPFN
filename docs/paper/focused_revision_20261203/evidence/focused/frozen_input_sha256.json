@@ -1,0 +1,10 @@
+{
+  "cardiotocography": "e13b3aaca43baed291ac5dfb7755af29e57befa8a6569ba4b0379ad32d81d10c",
+  "ctu_cord_acidemia": "b8cfaeec718bd04450cfb83a7a7d59b26fd856b96741c783c7ef5b805ff36562",
+  "low_birth_weight": "411fa97bfa4209666400f6812bf40000c3616eda31a30426933b8e808d09fd63",
+  "pima_diabetes": "95db09bfd2bf6ec913e8bace2bab086c21f6a50173a828bbccdeff96a8d27bc5",
+  "tpehg_preterm": "95f1fe08763312724f9d7828407ececd9cbcbb32508fda7abb8b620d41350c02",
+  "uci_maternal_risk": "0c625c1efa9cda0be999a27616a623004a4dcd7396227d10b335d4aa12c8d828",
+  "vat_delivery": "6f6747a43b9673e003ca1ffa75e4b93f95251d1939c11273ec28aaea50fd0820",
+  "vat_gdm": "399151ce086a4fe4a51260c47056f4496e76156dbd04cca950ce99b3c28cf921"
+}

@@ -1,0 +1,295 @@
+\section{Synthetic Priors and Task Generation}\label{app:F}
+
+\subsection{Task-level prior mixture}\label{app:F.1}
+
+The prior is a distribution over \textbf{whole labeled tables}. Let \(N\) be the number of rows, \(d\) the number of features, and \(K\in\{2,3\}\) the number of classes in this appendix. Conditional on these dimensions, we draw one generator indicator \(G\) for the table:
+
+\[
+G\sim\operatorname{Bernoulli}(\rho),\qquad
+(X,y)\mid G,N,d,K\sim
+\begin{cases}
+\mathcal P_{\mathrm{maternal}}(\cdot\mid N,d,K), & G=1,\\
+\mathcal P_{\mathrm{generic}}(\cdot\mid N,d,K), & G=0.
+\end{cases}
+\]
+
+The same generator produces the rows later assigned to the labeled context and the query set. The default is \(\rho=0.70\), so each table has a 70\% probability of being drawn from the maternal-informed generator. The realized fraction in a finite replay archive can vary around 70\%. The generic component uses a nonlinear projection of Gaussian latent variables, a noisy score, and a table-specific random masking rate, as defined in Appendix\nobreakspace{}\ref{app:F.2}. \emph{(\href{https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/blob/bd6041e72b9aaa9ee3e9ed7b26b285ec1977c433/src/nanomaternalpfn/priors/maternal_scm.py}{Task generator}.)}
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.08}
+\setlength{\PaperTableWidth}{\dimexpr\linewidth-12pt\relax}
+\PaperNumberTable{F.1}
+\begin{longtable}{@{}>{\raggedright\arraybackslash\hspace{0pt}}p{0.34352\PaperTableWidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.27184\PaperTableWidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.38464\PaperTableWidth}@{}}
+\caption{\textbf{Maternal task probabilities used in the training and validation studies.}}\label{tab:F.1}\\
+\toprule
+Study & Maternal task probability \(\rho\) & Sampling and evaluation details \\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l@{}}{\footnotesize Table F.1 (continued)}\\
+\toprule
+Study & Maternal task probability \(\rho\) & Sampling and evaluation details \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+Original Generic and Mixture checkpoints & \(0\) and \(0.70\) & The Generic checkpoints selected the generic generator directly. The Mixture checkpoints drew a generator for each table. \\
+Controlled retrospective transfer sweep & \(0,\ \mathbf{0.25},\ 0.50,\ 0.70,\ 1.00\) & The 70\% arm also served as the controlled training reference. \\
+Synthetic factorial sweep & \(0,\ \mathbf{0.30},\ 0.50,\ 0.70,\ 1.00\) & Crossed with generator variant, encoder type, and feature scaling. \\
+Common synthetic validation probes & \(0.70\) for both probes & One probe used the standard (v2) generator and the other used the robust variant. Both probes scored every factorial checkpoint. \\
+\end{longtable}
+\endgroup
+
+\href{https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/blob/bd6041e72b9aaa9ee3e9ed7b26b285ec1977c433/sagemaker_train.py}{Original replay configuration} · \emph{(Code and data: \href{https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/blob/bd6041e72b9aaa9ee3e9ed7b26b285ec1977c433/scripts/experiments/training_matrix.py}{Controlled sweep} · \href{https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/blob/5c51a4feab33cfd64cdf7abf0d12b491faa2c9d3/sagemaker_research.py}{Factorial sweep and validation probes}.)}
+
+\textbf{Table shape and context sampling.} The full replay recipe draws \(N\) uniformly from the integers 32 through 576, \(d\) uniformly from 5 through 16, and \(K\) uniformly from \(\{2,3\}\). It initializes a separate random stream for each archive index using SeedSequence({[}seed, index{]}). At training time, the replay sampler selects an eligible class-count and context-budget pair, samples tables with replacement from the matching class count and sufficient row count, and selects rows and feature columns without replacement within each table. The first \(b\) selected rows form the context and the next eight form the query set. The controlled online trainer instead chooses \(b\), \(d\), and \(K\) once per microbatch and generates each table directly with \(N=b+8\). Both recipes use the context budgets \(\{16,32,64,128,256,512\}\). \emph{(Code and data: \href{https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/blob/5c51a4feab33cfd64cdf7abf0d12b491faa2c9d3/src/nanomaternalpfn/priors/hdf5_replay.py}{Replay sampler} · \href{https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/blob/bd6041e72b9aaa9ee3e9ed7b26b285ec1977c433/scripts/experiments/train_controlled.py}{Controlled online trainer}.)}
+
+\subsection{Generic task generator}\label{app:F.2}
+
+\textbf{Latent variables and features.} Each generic table draws a new projection matrix \(W\in\mathbb R^{6\times d}\) with independent standard normal entries. Each row \(i\) draws its own six-dimensional latent vector \(z_i\). The complete feature vector \(x_i^\ast\) is
+
+\[
+z_i\overset{\mathrm{iid}}{\sim}\mathcal N(0,I_6),
+\qquad
+x_i^\ast=\tanh(W^\top z_i)+\epsilon_i,
+\qquad
+\epsilon_i\overset{\mathrm{iid}}{\sim}\mathcal N(0,0.25^2I_d),
+\]
+
+where \(\tanh\) acts elementwise. Rows share \(W\) and have independent latent vectors and feature noise.
+
+\textbf{Score and labels.} The table also draws a new score coefficient vector \(\beta\sim\mathcal N(0,I_d)\). It computes each score from the complete feature vector before masking:
+
+\[
+s_i=\beta^\top x_i^\ast+\eta_i,
+\qquad
+\eta_i\overset{\mathrm{iid}}{\sim}\mathcal N(0,0.50^2).
+\]
+
+Let \(Q_q(s)\) be the empirical \(q\)-quantile of the scores in the full generated table. For binary tasks, the standard recipe draws an upper-tail fraction \(\pi\sim\operatorname{Uniform}(0.10,0.48)\) and sets \(y_i=\mathbf 1\{s_i\ge Q_{1-\pi}(s)\}\). For three-class tasks, it sets
+
+\[
+y_i=
+\mathbf 1\{s_i\ge Q_{0.48}(s)\}
++
+\mathbf 1\{s_i\ge Q_{0.82}(s)\}.
+\]
+
+Both rules use table-relative thresholds. In the robust factorial variant, the binary fraction is drawn from \(\operatorname{Uniform}(0.015,0.48)\). The robust variant also draws a label corruption probability \(\lambda\sim\operatorname{Uniform}(0,0.12)\) per table and independently replaces each label with probability \(\lambda\) by a uniformly selected different class. These label changes apply to the generic component as well as the maternal-informed component. \emph{(Code and data: \href{https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/blob/bd6041e72b9aaa9ee3e9ed7b26b285ec1977c433/src/nanomaternalpfn/priors/maternal_scm.py}{Standard generator} · \href{https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/blob/5c51a4feab33cfd64cdf7abf0d12b491faa2c9d3/src/nanomaternalpfn/priors/maternal_scm.py}{Robust variant}.)}
+
+\textbf{Feature masking and augmentation.} Each generic table draws one masking probability \(q\sim\operatorname{Uniform}(0.01,0.10)\). Conditional on \(q\), the generator masks entries independently:
+
+\[
+M_{ij}\mid q\overset{\mathrm{iid}}{\sim}\operatorname{Bernoulli}(q),
+\qquad
+X_{ij}=
+\begin{cases}
+\mathrm{NaN}, & M_{ij}=1,\\
+X^\ast_{ij}, & M_{ij}=0.
+\end{cases}
+\]
+
+The v2 and robust replay recipes then draw a uniform permutation of the \(K\) class identities for each table. With probability \(0.5\), they also draw an independent sign for each feature column and apply that sign to the entire column. The original v1 replay leaves both augmentations disabled. The controlled ablations toggle them separately. \emph{(Code and data: \href{https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/blob/5c51a4feab33cfd64cdf7abf0d12b491faa2c9d3/src/nanomaternalpfn/priors/hdf5_replay.py}{Replay augmentation settings} · \href{https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/blob/bd6041e72b9aaa9ee3e9ed7b26b285ec1977c433/scripts/experiments/training_matrix.py}{Controlled ablation settings}.)}
+
+\subsection{Maternal-informed generator}\label{app:F.3}
+
+For each table assigned to the maternal-informed component, we draw one of four families uniformly. The families share the same feature-sampling equations and differ in how they weight the components of the latent score. \textbf{All distributions, dependencies, coefficients, and thresholds in this section are hand-specified simulator settings.} \href{https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/blob/bd6041e72b9aaa9ee3e9ed7b26b285ec1977c433/src/nanomaternalpfn/priors/maternal_scm.py}{Standard maternal-informed generator}
+
+\Needspace{5\baselineskip}
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.08}
+\setlength{\PaperTableWidth}{\dimexpr\linewidth-18pt\relax}
+\PaperNumberTable{F.2}
+\begin{longtable}{@{}>{\raggedright\arraybackslash\hspace{0pt}}p{0.20537\PaperTableWidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.44312\PaperTableWidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.20537\PaperTableWidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.14613\PaperTableWidth}@{}}
+\caption{\textbf{Base variables, sampling distributions, and dependencies.} The table gives the variables in their initial column order. Write \(C_{[a,b]}(x)\) for clipping to \([a,b]\), \(Z_\sigma\) for a draw from \(\mathcal N(0,\sigma^2)\), \(J_p\) for a Bernoulli draw with probability \(p\), and \(E_\theta\) for an exponential draw with scale \(\theta\). The factors in \(J_pE_\theta\) are independent. Each occurrence of \(Z\), \(J\), or \(E\) denotes a fresh row-level draw. The parity switch is shared by the table.}\label{tab:F.2}\\
+\toprule
+Variable & Hand-specified sampling rule & Dependencies & Direct score term \\
+\midrule
+\endfirsthead
+\multicolumn{4}{@{}l@{}}{\footnotesize Table F.2 (continued)}\\
+\toprule
+Variable & Hand-specified sampling rule & Dependencies & Direct score term \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+Age \(A\) & \(C_{[14,49]}(14+\operatorname{Gamma}(3.8,3.5))\), with shape 3.8 and scale 3.5 & --- & Age \\
+Parity \(P\) & With probability \(0.20\), set parity to zero for every row in the table. Otherwise draw \(\operatorname{Poisson}(\max\{0.1,0.22(A-16)\})\) independently per row. & Age and the table-level parity switch & History \\
+Systolic pressure \(U\) & \(C_{[80,210]}(110+0.35(A-25)+0.35(B-23)+Z_{10}+J_{0.20}E_{22})\) & Age and BMI & Pressure \\
+Diastolic pressure \(V\) & \(C_{[48,130]}(0.62U+3+Z_6)\) & Systolic pressure & Pressure \\
+Glucose \(L\) & \(C_{[3,22]}(3.9+\exp(0.035(B-22)+Z_{0.25})+J_{0.15}E_3)\) & BMI & Metabolic \\
+BMI \(B\) & \(C_{[15,52]}(15+\exp(2.2+Z_{0.4}))\) & --- & Metabolic \\
+Hemoglobin \(H\) & \(C_{[4.5,16.5]}(11.4-0.16P+Z_{1.4})\) & Parity & History \\
+Heart rate \(R\) & \(C_{[55,145]}(78+0.12(U-115)-1.8(H-11)+Z_8)\) & Systolic pressure and hemoglobin & --- \\
+Temperature \(T\) & \(C_{[35.5,41]}(36.8+Z_{0.45})\) & --- & --- \\
+Gestational age \(W\) & \(\operatorname{Uniform}(8,40)\) & --- & --- \\
+\end{longtable}
+\endgroup
+
+\textbf{Feature construction.} With \(d\leq10\), the generator retains the first \(d\) columns in Table\nobreakspace{}\ref{tab:F.2}. With \(d>10\), it keeps all ten base columns and appends \(d-10\) nonlinear projections. For the base row \(v_i=(A_i,P_i,U_i,V_i,L_i,B_i,H_i,R_i,T_i,W_i)\), the additional features are
+
+\[
+x_{i,\mathrm{extra}}=\tanh\!\left((v_i\oslash a)M\right),
+\qquad
+a=(30,3,120,80,5,25,11,80,37,25),
+\]
+
+where \(\oslash\) is elementwise division and \(M\in\mathbb R^{10\times(d-10)}\) has independent, unscaled \(\mathcal N(0,1)\) entries drawn once per table. The score uses the full set of base variables, including any variables omitted from the returned features. The generator permutes the retained feature columns once per table after applying the measurement and missingness rules in Appendix\nobreakspace{}\ref{app:F.4}.
+
+\textbf{Latent score and task families.} Let \([x]_+=\max(0,x)\). We define four score components for each generated row, suppressing the row index:
+
+\[
+\begin{aligned}
+r_{\mathrm{pressure}} &=
+0.07[U-135]_+^{1.35}+0.08[V-88]_+^{1.3},\\
+r_{\mathrm{metabolic}} &=
+0.06[L-5.5]_+[B-25]_+,\\
+r_{\mathrm{history}} &=
+0.50\mathbf 1\{P=0\}+0.23[P-4]_+^{1.3}+0.30[10-H]_+^{1.4},\\
+r_{\mathrm{age}} &=
+0.05[19-A]_+^{1.5}+0.07[A-34]_+^{1.4}.
+\end{aligned}
+\]
+
+For family \(f\), the row score is \(s_i=w_f^\top r_i+\xi_i\), where \(\xi_i\sim\mathcal N(0,0.8^2)\) independently across rows and \(r_i\) follows the component order above.
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.08}
+\setlength{\PaperTableWidth}{\dimexpr\linewidth-30pt\relax}
+\PaperNumberTable{F.3}
+\begin{longtable}{@{}>{\raggedright\arraybackslash\hspace{0pt}}p{0.19194\PaperTableWidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.10582\PaperTableWidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.10582\PaperTableWidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.10582\PaperTableWidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.10582\PaperTableWidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.38478\PaperTableWidth}@{}}
+\caption{\textbf{Hand-specified family weights.} Each family has probability \(1/4\) conditional on drawing a maternal-informed table.}\label{tab:F.3}\\
+\toprule
+Family & Pressure & Metabolic & History & Age & Score construction \\
+\midrule
+\endfirsthead
+\multicolumn{6}{@{}l@{}}{\footnotesize Table F.3 (continued)}\\
+\toprule
+Family & Pressure & Metabolic & History & Age & Score construction \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+Hypertension & 1.8 & 0.8 & 0.5 & 1.0 & Emphasizes the pressure term \\
+Metabolic & 0.7 & 2.0 & 0.5 & 0.7 & Emphasizes the glucose--BMI interaction \\
+Obstetric history & 0.5 & 0.5 & 2.0 & 1.0 & Emphasizes the parity and hemoglobin term \\
+Equal-weight composite & 1.0 & 1.0 & 1.0 & 1.0 & Weights the four components equally and uses the same score noise and corruption rules as the other families \\
+\end{longtable}
+\endgroup
+
+\subsection{Label construction and corruption}\label{app:F.4}
+
+\textbf{Score-to-label mapping.} Let \(Q_q(s)\) denote the empirical \(q\)-quantile of the scores in the full generated table. For a binary task, the standard generator draws a table-level upper-tail fraction \(\pi\sim\operatorname{Uniform}(0.10,0.48)\). For a three-class task, it uses the 48th and 82nd percentiles. The resulting labels are
+
+\[
+y_i=
+\begin{cases}
+\mathbf 1\{s_i\ge Q_{1-\pi}(s)\}, & K=2,\\[2pt]
+\mathbf 1\{s_i\ge Q_{0.48}(s)\}+\mathbf 1\{s_i\ge Q_{0.82}(s)\}, & K=3.
+\end{cases}
+\]
+
+The thresholds are calculated before context and query rows are selected. Feature rounding and masking leave the score used to assign labels unchanged. \emph{(\href{https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/blob/bd6041e72b9aaa9ee3e9ed7b26b285ec1977c433/src/nanomaternalpfn/priors/maternal_scm.py}{Label construction in the standard generator}.)}
+
+\Needspace{5\baselineskip}
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.08}
+\setlength{\PaperTableWidth}{\dimexpr\linewidth-6pt\relax}
+\PaperNumberTable{F.4}
+\begin{longtable}{@{}>{\raggedright\arraybackslash\hspace{0pt}}p{0.42692\PaperTableWidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.57308\PaperTableWidth}@{}}
+\caption{\textbf{Measurement and missingness rules in the standard maternal-informed generator.} The rules act on the retained features before column permutation.}\label{tab:F.4}\\
+\toprule
+Mechanism & Exact simulation rule \\
+\midrule
+\endfirsthead
+\multicolumn{2}{@{}l@{}}{\footnotesize Table F.4 (continued)}\\
+\toprule
+Mechanism & Exact simulation rule \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+Blood-pressure rounding & If \(d\geq4\), enable rounding for the table with probability \(0.65\). Within an enabled table, select each row independently with probability \(0.60\). Round both pressure values in a selected row to the nearest multiple of five using the same row mask. \\
+Random missingness & Draw a masking probability \(q\sim\operatorname{Uniform}(0.01,0.08)\) once per table. Given \(q\), replace each feature entry independently with NaN with probability \(q\). \\
+Covariate-dependent glucose missingness & If \(d\geq6\), additionally mask glucose with probability \(0.35\) for rows with \(A<30\) and \(B<25\), using the underlying generated age and BMI. \\
+Score-dependent BMI missingness & If \(d\geq6\), choose \(Q_{0.20}(s)\) or \(Q_{0.80}(s)\) with equal probability. Independently choose the side of that threshold, above or below, with equal probability. Mask BMI with probability \(0.30\) among rows strictly on the selected side. \\
+\end{longtable}
+\endgroup
+
+The threshold choice and the side choice in the last rule are separate draws. The mechanism therefore includes masks over wider score ranges as well as masks concentrated in a tail. \emph{(\href{https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/blob/bd6041e72b9aaa9ee3e9ed7b26b285ec1977c433/src/nanomaternalpfn/priors/maternal_scm.py}{Feature corruption implementation}.)}
+
+\textbf{Robust factorial variant.} For maternal-informed tables, this variant independently assigns each row to one of three simulated sites with equal probability. Let \(j_i\in\{1,2,3\}\) denote the site assigned to row \(i\). The generator draws a shared score offset \(\alpha_j\sim\mathcal N(0,0.5^2)\) for each site \(j\), and one interaction coefficient \(\gamma\sim\operatorname{Uniform}(-0.5,0.5)\) for the table. The modified score is
+
+\[
+s_i^{\mathrm{rob}}
+=
+s_i+\alpha_{j_i}
++\gamma\,\tanh\!\left(\frac{U_i-135}{20}\right)
+          \tanh\!\left(\frac{L_i-5.5}{3}\right).
+\]
+
+The modified score determines both the class labels and the score-dependent BMI mask. The interaction uses the original generated systolic pressure and glucose. When \(d\geq4\), the generator also draws independent per-site offsets from zero-mean Gaussian distributions with standard deviations 3 and 2 for the observed systolic and diastolic columns, respectively. It adds these offsets before pressure rounding. \emph{(\href{https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/blob/5c51a4feab33cfd64cdf7abf0d12b491faa2c9d3/src/nanomaternalpfn/priors/maternal_scm.py}{Robust maternal-informed generator}.)}
+
+After the standard masking rules, the robust generator selects one feature column uniformly per table and applies an additional pressure-dependent mask. For row \(i\), its masking probability is
+
+\[
+p_i=C_{[0.02,0.48]}\!\left(
+0.02+0.35\,\operatorname{sigmoid}\!\left(
+C_{[-10,10]}\!\left(\frac{U_i-135}{15}\right)
+\right)\right).
+\]
+
+The pressure-dependent mask probability before outer clipping is between 0.02 and 0.37. The outer bounds therefore do not bind in this implementation. BMI masking uses the post-noise score, so in synthetic tasks the missingness indicator can carry information about the label-generating noise. The glucose rule begins at \(d=6\) because it conditions on BMI, the sixth retained column.
+
+It then draws an outlier probability \(q_{\mathrm{out}}\sim\operatorname{Uniform}(0.005,0.03)\) per table. Each feature entry is independently selected with that probability and receives an additive \(2t_3\) draw, where \(t_3\) is a standard Student-\(t\) variate with three degrees of freedom. Entries already set to NaN remain missing. \emph{(\href{https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/blob/5c51a4feab33cfd64cdf7abf0d12b491faa2c9d3/src/nanomaternalpfn/priors/maternal_scm.py}{Robust masking and measurement noise}.)}
+
+For binary labels, the robust recipe widens the upper-tail fraction to \(\operatorname{Uniform}(0.015,0.48)\), allowing rarer classes before corruption. The three-class quantiles remain 0.48 and 0.82. For either class count, the generator draws a label-corruption probability \(\lambda\sim\operatorname{Uniform}(0,0.12)\) once per table. Each row's label is independently replaced with probability \(\lambda\) by a uniformly chosen different class. This label rule applies to both generator components in the robust variant. The simulated site and measurement effects apply to the maternal-informed component. The table-wide class permutation from Appendix\nobreakspace{}\ref{app:F.2} follows label corruption. \emph{(\href{https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/blob/5c51a4feab33cfd64cdf7abf0d12b491faa2c9d3/src/nanomaternalpfn/priors/maternal_scm.py}{Robust label construction and corruption}.)}
+
+\subsection{Augmentation and support--query sampling}\label{app:F.5}
+
+\textbf{Table-level augmentation.} The v2 and robust replay recipes draw a uniform permutation \(\pi\) of the \(K\) class indices and apply \(y_i\leftarrow\pi(y_i)\) to every row in the table. Support and query rows therefore share the same class mapping. Independently, the generator activates feature sign augmentation with probability \(0.5\) per table. When activated, it draws one independent uniform sign \(a_j\in\{-1,+1\}\) per feature and applies \(X_{ij}\leftarrow a_jX_{ij}\) to the entire column. Missing entries remain missing. The v1 replay leaves both augmentations disabled. The controlled training reference enables both, and the augmentation ablations disable them one at a time. \emph{(Code and data: \href{https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/blob/5c51a4feab33cfd64cdf7abf0d12b491faa2c9d3/src/nanomaternalpfn/priors/hdf5_replay.py}{Replay augmentation} · \href{https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/blob/bd6041e72b9aaa9ee3e9ed7b26b285ec1977c433/scripts/experiments/training_matrix.py}{Controlled training matrix}.)}
+
+A flipped column reverses its skew and which tail contains large-risk values. This augmentation probes whether in-context learning can infer feature polarity.
+
+\textbf{Archive replay.} The full replay recipe draws the number of rows uniformly from the integers 32--576, the feature count uniformly from 5--16, and the nominal class count uniformly from \(\{2,3\}\). Each stored table has its own random stream, initialized with SeedSequence({[}seed, archive\_index{]}). To construct a microbatch, the replay sampler:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Chooses uniformly among eligible pairs \((K,b)\), where \(b\in\{16,32,64,128,256,512\}\). A pair is eligible when the archive contains a table with stored class count \(K\) and at least \(b+8\) rows.
+\item
+  Samples table indices with replacement from the eligible records. It then chooses a common feature width uniformly from 5 through the smallest feature count among the sampled tables.
+\item
+  Independently permutes the rows and columns of each sampled table. It takes the first \(b+8\) rows and the selected number of columns. The first \(b\) rows form the labeled support, and the next eight form the query set.
+\end{enumerate}
+
+The sampler permutes rows independently of their labels, so realized class counts can vary across support and query. The model receives the support labels and predicts the eight query labels. Those query labels are used to compute the loss. \emph{(\href{https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/blob/5c51a4feab33cfd64cdf7abf0d12b491faa2c9d3/src/nanomaternalpfn/priors/hdf5_replay.py}{HDF5 generation and replay sampler}.)}
+
+\textbf{On-the-fly sampling.} The controlled trainer samples \(b\), \(d\), and \(K\) uniformly from the same context-budget, feature-count, and class-count sets once per microbatch. It then generates a fresh table of \(b+8\) rows for each item in that microbatch. The first \(b\) generated rows supply the support and the final eight supply the queries. The microbatch dimensions are seeded by {[}training\_seed, step, microbatch, 991{]}. Each table uses a separate seed sequence {[}training\_seed, step, microbatch, item, 747{]}. This procedure applies to the controlled ablations, maternal-prior sweep, and training-duration trajectory. \emph{(\href{https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/blob/bd6041e72b9aaa9ee3e9ed7b26b285ec1977c433/scripts/experiments/train_controlled.py}{Controlled online sampler}.)}
+
+Replay and online ablations thus differ in their effective widths. Replay chooses a width bounded by the smallest stored table in the microbatch, and online generation draws the width directly. In a narrow freshly generated maternal table, the generator retains the first \(d\) base variables before permutation. Replay can instead subsample columns from a wider table. The class thresholds are computed from the whole synthetic table before sampling support and query rows. In online training with \(b+8\) total rows, this couples the support and query class counts, particularly at small budgets. The three-class thresholds target approximate proportions of 48\%, 34\%, and 18\% before corruption.
+
+
+\subsection{Validation and provenance}
+Checkpoint selection within the original runs used synthetic validation. The
+development record includes the training and validation archive inventories and
+synthetic-probe comparisons. A separate sensitivity study compares generic-only,
+balanced, and maternal-only synthetic probes, and a threshold-by-missingness
+factorial tests independent label thresholds and shuffled BMI masks. The
+repository includes their run receipts and aggregate results.
