@@ -21,9 +21,9 @@ reports a count and summary metrics for each of the 471 matched draws.
 | [Joint corruption](review-archive/joint-corruption.zip) | Clean, context-only, query-only and joint perturbations, with the verification receipt |
 | [Desktop and Android preparation](review-archive/desktop-and-android.zip) | Earlier gated Tiny desktop cold-start and Android package build receipts |
 | [US external pilot](review-archive/external-natality.zip) | Natality 2023 retrospective metrics and receipts |
-| Nigerian cohort evaluation (research archive) | Recovered Tiny/Base evaluation results, comparators, subgroup summaries, configuration and provenance |
+| [Nigerian cohort evaluation](review-archive/nigeria-family.zip) | Recovered Tiny/Base evaluation results, comparators, subgroup summaries, configuration and provenance |
 | [Fixed Nigerian DHS comparison](review-archive/nigeria-dhs-2018.zip) | Locked protocol, survey transfer metrics and site-study requirements |
-| Small pilot (research archive) | Training and evaluation source, selected step, configuration and retrospective summary |
+| [Small pilot](review-archive/small-pilot.zip) | Training and evaluation source, selected step, configuration and retrospective summary |
 | [Public transfer pilot](review-archive/public-tabular-transfer.zip) | TabArena, BeyondArena, TALENT, TabZilla and scalar MulTaBench pilot metrics, coverage, scripts and run receipts. Includes the capability boundaries for ScoringBench and native multimodality. |
 | [Review runners](review-archive/review-runners.zip) | Recovery and verification scripts for the earlier estimator, classical and distillation follow-ups |
 | [Development figures](review-archive/development-figures.zip) | Earlier paper and appendix figures, including training, ensembles, robustness and deployment plots |
@@ -33,3 +33,7 @@ payloads contain code, aggregate tables, manifests and figures. Private run
 locations were parameterized where applicable.
 
 The public files report draw-, task- or cohort-level summaries. The ONNX parity CSV reports the maximum absolute probability difference and changes in aggregate metrics per draw. Individual predictions and patient records stay in their approved research locations.
+
+Public Nigerian cohort packages omit subgroup splits for cohort and endpoint pairs with an event, non-event, or total count below 10 in a reported subgroup. Complementary subgroup cells are also omitted. Overall estimates are retained where their own counts meet the threshold. Per-draw class counts in selected reference receipts were removed, and the recovery script uses a bucket placeholder. Hashes inside original receipts refer to the original artifacts. The archive inventory contains the public file hashes.
+
+The [Nigerian cohort release notes](Nigerian_Cohort_Source_Provenance.md) identify the original public datasets and the aggregation applied to the release copies.
