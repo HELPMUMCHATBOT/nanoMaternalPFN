@@ -1,0 +1,31 @@
+{
+  "paired_draws": 471,
+  "unique_tasks": 8,
+  "source_cohorts": 7,
+  "comparisons": 238826,
+  "query_presentations": 92332,
+  "changed_top_labels": 0,
+  "max_abs_probability_delta": 8.36265798775937e-07,
+  "max_abs_deployed_probability_delta": 8.344650268554688e-07,
+  "source_weighted_metrics": {
+    "torch_auroc": 0.6913702679653356,
+    "torch_accuracy": 0.7452067132759893,
+    "torch_brier": 0.35939088218614945,
+    "torch_ece15": 0.1162498355535759,
+    "onnx_auroc": 0.6913702844291614,
+    "onnx_accuracy": 0.7452067132759893,
+    "onnx_brier": 0.3593908790371308,
+    "onnx_ece15": 0.11624983049327874
+  },
+  "max_abs_aggregate_metric_delta": 1.6463825747159433e-08,
+  "max_abs_metric_delta_by_draw": {
+    "auroc": 6.684313253679797e-06,
+    "accuracy": 0.0,
+    "brier": 1.62301949602206e-07,
+    "ece15": 1.7486874395733487e-07
+  },
+  "artifact_hashes": {
+    "checkpoint_sha256": "439b4cbdc752ffd4e8370361fe6689d2c9aa0a56ff79d7b9abfdafff594be381",
+    "onnx_sha256": "68aca543e2ae64c9bbbc5348e9cd9ed7ee1066ed4c49182d91b06d62ac0286ef"
+  }
+}

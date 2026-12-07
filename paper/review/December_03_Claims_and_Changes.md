@@ -1,0 +1,24 @@
+# 3 December 2026 review closure and claims ledger
+
+This update applies to both venue builds and supersedes the headline comparison in the 2 December integrated preprint. The earlier register and point-by-point response date their original findings.
+
+| Review point | Resolution in this revision | Evidence |
+|---|---|---|
+| Match the accuracy and speed comparator | The prediction and CPU contrasts use single-estimator TabPFN v2 on the same x86-64 platform. TabPFN v2 Default is preserved under its own configuration in the development evidence. | [Task and context metrics](../evidence/focused/x86_metrics_by_task_budget.csv) · [CPU receipt](../evidence/focused/matched_x86_profile_receipt.json) |
+| Identify both original Tiny weights | Generic v2 uses checkpoint step 3,750 and SHA-256 beginning 439b4cbd. Mix70 v2 uses step 3,500 and SHA-256 beginning 9925caf0. They share the 356,547 parameter architecture. | [Export receipt](../evidence/focused/export_receipt.json) · [Mix70 receipt](../evidence/focused/mix70_paired_summary.json) |
+| Specify the primary uncertainty unit | The paired Student t analysis uses seven sources and groups the two VAT outcomes. It reports AUROC, accuracy, Brier and ECE15 intervals for the x86 runs. The retrospective selection and seven-cohort resolution are stated. | [Generic analysis](../evidence/focused/x86_paired_sensitivity.json) · [Mix70 analysis](../evidence/focused/mix70_paired_summary.json) · [Per-task differences](../evidence/focused/auroc_difference_by_task.csv) |
+| Separate cohort inference from hardware replay | The historical arm64 table uses its own replay. Its difference from x86 cannot be attributed to a single cause from the available receipts. The two Tiny Generic runtimes show numerical parity on the same x86 draws. | [arm64 sensitivity](../evidence/focused/arm64_tiny_vs_one_estimator_16_64.csv) · [Parity summary](../evidence/focused/onnx_parity_summary.json) |
+| Test the support-prevalence reference | Each method has the same context-derived reference on all 471 draws. Both Tiny checkpoints beat it on four tasks, and TabPFN v2 one-estimator on five. All three trail it on cord acidemia, preterm delivery and delivery type. | [Task and context metrics](../evidence/focused/) · [Task-level Brier skill](../figures/support-prevalence-brier.pdf) |
+| Explain the maternal-prior result | The 70% arm reduced observed Brier in the controlled sweep. The exact four-contrast Holm-adjusted p-value is 0.25. The 0% sweep arm had Brier 0.4072 and the original Generic checkpoint 0.3594. The original Generic and Mix70 have no corresponding improvement. The Introduction states the experimental question without a directional claim. | [Sweep tests](../evidence/focused/paired_prior_and_cohort_sensitivity.txt) |
+| Separate model and runtime cost | A Tiny PyTorch row isolates the same-framework comparison. Tiny's ONNX graph uses the same weights and has separate size and footprint measurements. The raw median Tiny PyTorch warmed latency is 6.0146979999 ms, displayed as 6.015 ms in the runtime addendum and 6.02 ms in the approved abstract. | [Tiny PyTorch profiles](../evidence/focused/tiny_pytorch_profiles.csv) · [Runtime receipts](../evidence/focused/) |
+| Link footprint to the evaluated model | On all 471 draws, the 1.52 MB ONNX graph derived from the 1.45 MB Generic v2 checkpoint differed in probability by at most 8.36e-7, with no changed top labels. | [Parity summary](../evidence/focused/onnx_parity_summary.json) · [Export receipt](../evidence/focused/export_receipt.json) |
+| Distinguish the three sizes from comparison scope | Tiny Generic and Mix70 are the headline checkpoints. Base is a larger development configuration. The Small Mix70 pilot is separate. The broader gated, v1, ensemble, robust-scaling and quantization results are in the [development archive](../evidence/README.md). | [Small pilot receipt](../evidence/focused/small_training_receipt.json) · [Prior results and other comparisons](../evidence/review-archive/) |
+| Report Nigerian transfer in its own scope | The fixed DHS survey comparison gave weighted AUROC difference −0.026 [−0.188, +0.132]. The five-endpoint family comparisons are exploratory and preserve endpoint-specific estimates. | [DHS survey](../evidence/review-archive/nigeria-dhs-2018.zip) · [Public family evaluation](../evidence/review-archive/nigeria-family.zip) |
+
+The upstream nanoTabPFN matched run, a comparable TabPFN v2 ONNX deployment,
+and physical Android latency and energy have no verified completed result in
+this revision. The manuscript makes no claim from these comparisons. The
+one-view TabSwift run uses its recorded arm64 platform. Positive-class
+calibration slopes and intercepts were not calculated for the new headline
+comparison. The paper identifies ECE15 as top-label confidence calibration.
+The author removed prospective evaluation from the planned experiments.

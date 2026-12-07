@@ -1,0 +1,55 @@
+\section{Introduction}\label{sec:1}
+
+Maternal mortality remains a global health burden \citep{ref-who}. We study
+maternal and perinatal prediction when only a small labeled dataset is available
+and inference runs on a CPU. Methods for this setting need to make useful
+predictions from a few dozen labeled records and run cheaply where care is delivered.
+
+Tabular foundation models offer one route to few-label prediction. Prior-data fitted
+networks (PFNs) are pretrained on large numbers of synthetic tabular tasks and
+predict from labeled context without updating their weights \citep{ref01,ref02}.
+TabPFN v2 and its successors perform strongly on small tables
+\citep{ref03,ref-tabpfn25}, and TabICL scales in-context learning to larger tables
+\citep{ref06}. On binary clinical tasks, TabPFN was competitive with tuned
+classical models and incurred higher measured runtimes \citep{ref-clinical}.
+A recent preprint examines the limits of probability calibration for tabular
+foundation models in clinical prediction \citep{ref-ebrahim}. nanoTabPFN showed
+that small PFNs can be pretrained cheaply \citep{ref04}. We ask how much
+discrimination a compact PFN retains on maternal and perinatal tasks and what it
+costs to run on CPU under the same few-label protocol as a full-size baseline.
+
+We study that question with nanoMaternalPFN, a family of lightweight tabular
+foundation models in three sizes: Tiny (357K parameters), Small (830K) and Base
+(2.75M). In this paper a tabular foundation model is a PFN pretrained on
+synthetic tasks that predicts from labeled context without updating its weights.
+We also investigate how varying the proportion of maternal-informed synthetic tasks
+affects discrimination and probability quality with a small labeled context.
+
+Our main matched evaluation focuses on Tiny Generic v2 and Tiny Mix70 v2,
+pretrained on a generic prior and on a 70\% maternal-informed mixture. We
+compare both against single-estimator TabPFN v2 on a retrospective benchmark
+of eight tasks from seven source cohorts: six maternal or perinatal endpoints,
+one maternal-risk proxy and one non-maternal control, each with 16--64 labeled
+context examples. We report paired differences with cohort-level confidence
+intervals. The evaluation measures discrimination and probability quality on these
+retrospective tasks.
+
+Our contributions are:
+\begin{itemize}
+  \item \textbf{A lightweight PFN family.} We train nanoMaternalPFN in Tiny, Small and
+        Base configurations. The code and evidence are available in the
+        \href{https://github.com/HELPMUMCHATBOT/nanoMaternalPFN}{project repository}.
+  \item \textbf{A maternal-informed synthetic prior.} We design a maternal-informed
+        synthetic prior and evaluate five mixture proportions from 0\% to 100\%
+        under a controlled training protocol.
+  \item \textbf{Matched predictive performance and CPU cost.} On the same 471 context
+        draws, we compare both Tiny checkpoints with TabPFN v2 on discrimination,
+        accuracy, Brier score and calibration error. Across 24 matched CPU settings
+        we measure first-prediction time, warmed latency and peak memory. We verify an
+        ONNX export against the evaluated predictions.
+\end{itemize}
+
+Both Tiny checkpoints had AUROC close to TabPFN v2, which achieved better observed
+accuracy and probability scores. Tiny Generic v2 ran warmed predictions in
+6.02\,ms versus 66.38\,ms under PyTorch, and its ONNX export preserved the predicted
+labels and reported metrics.

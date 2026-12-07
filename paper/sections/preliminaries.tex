@@ -1,0 +1,61 @@
+\section{Preliminaries}\label{sec:2}
+
+\textbf{Tabular prediction tasks.} A tabular classification task \(\tau\) is defined by a set of records \(\mathcal D_\tau=\{(x_i,y_i)\}_{i=1}^{T_\tau}\), where \(x_i\) contains \(d\) input attributes and \(y_i\in\{1,\ldots,C_\tau\}\) is the outcome class. In maternal and perinatal prediction, a row represents one observation, the columns contain measurements or characteristics available for prediction, and the target defines the outcome or category specific to that task. From the labeled training records, we select a support set \(\mathcal D_{\mathrm{sup}}=\{(x_i,y_i)\}_{i=1}^{N}\). Given a held-out query \(x_q\), the model estimates a probability for each class. We use \(N\) for the number of labeled support rows and \(n=N+1\) for the total number of rows in a single-query input.
+
+\textbf{Tabular foundation models and in-context learning.} Prior-data fitted networks (PFNs) learn to solve a distribution of supervised tasks during pretraining \citep{ref01}. A \emph{prior} in this setting is a distribution over synthetic tasks. For each sampled task, the pretraining procedure divides its labeled examples into support rows and query rows. The model sees the support labels and the query features and learns to predict the withheld query labels. At inference, the same pretrained parameters \(\theta\) are used for each downstream task, with the labeled context determining the prediction:
+
+\[
+\widehat{\boldsymbol p}_q
+=f_\theta(\mathcal D_{\mathrm{sup}},x_q),
+\qquad
+\widehat p_{q,c}
+=p_\theta(y_q=c\mid \mathcal D_{\mathrm{sup}},x_q).
+\]
+
+TabPFN applies this procedure to tabular classification \citep{ref02}. In nanoMaternalPFN, changing the synthetic prior changes the tasks the model sees during pretraining. Changing the labeled context changes the information available at inference while the model weights remain frozen.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.64\textheight,keepaspectratio]{figures/attention-patterns.pdf}
+\caption{\textbf{Attention patterns for tabular in-context learning.} \textbf{Left:} A row-token PFN embeds each labeled support record as one token. Support tokens attend to one another, and the query token attends to the support tokens. \textbf{Right:} nanoMaternalPFN first mixes feature and target cells within each row, then attends across records within each column using keys and values from the labeled support rows. The prediction head reads the query target cell \(t_q\) to produce class probabilities.}\label{fig:2}
+\end{figure}
+
+\textbf{Attention cost.} Following \citet{ref16}, scaled dot-product attention for one head takes the form
+
+\[
+\operatorname{Attn}(Q,K,V)
+=\operatorname{softmax}\!\left(\frac{QK^\top}{\sqrt{d_h}}\right)V,
+\tag{1}
+\]
+
+where \(Q\), \(K\), and \(V\) are the query, key, and value matrices, and \(d_h\) is the dimension of a head. The softmax is taken over keys for each query. With \(h\) heads and model width \(D=h d_h\), the cost of computing the scores and aggregating the values for \(S_q\) query positions and \(S_k\) key positions is
+
+\[
+O(hS_qS_kd_h)=O(S_qS_kD).
+\tag{2}
+\]
+
+For dense self-attention over a sequence of length \(S\), this becomes \(O(S^2D)\). These expressions count the attention operations. Linear projections, feed-forward layers, and implementation overhead also contribute to measured latency.
+
+\textbf{PFNs with row-wise attention.} The original TabPFN embeds an entire record as one token, combining the feature representation with a label representation for each support row. This yields \(H^{(0)}\in\mathbb R^{n\times D}\). A stack of \(L\) transformer layers updates the row representations:
+
+\[
+H^{(\ell+1)}=\operatorname{TF}_{\ell}\!\left(H^{(\ell)}\right),
+\qquad \ell=0,\ldots,L-1.
+\tag{3}
+\]
+
+The prediction head reads the final query-row representation. In the original TabPFN attention pattern, the \(N\) support tokens attend to one another and the query attends to the support tokens. For one query, \(n=N+1\), which gives \(N^2+N\) query--key pairs per head per layer. The resulting attention cost is \(O(nN D)\) per layer, or \(O(LnN D)\) over the stack. TabSwift also uses a row-token backbone \citep{ref05}.
+
+\textbf{Alternating attention across rows and features.} TabPFN v2 uses separate attention operations along the two axes of a table, a design also used in nanoTabPFN \citep{ref03,ref04}. In nanoMaternalPFN, we represent the input as an \(n\times m\) grid of cell embeddings, where \(m=d+1\) includes the target column. The support target cells encode the observed labels, and the query target cell contains no observed label. Feature attention operates independently within each row, allowing attributes in the same record to interact. Row attention then operates independently within each column, using the \(N\) support rows as keys and values. The final query target embedding is passed to the classifier.
+
+Feature attention processes \(n\) sequences of length \(m\). Row attention processes \(m\) sets of \(n\) query positions against \(N\) support positions. The corresponding per-block attention cost is
+
+\[
+\underbrace{O(nm^2D)}_{\text{feature attention}}
++
+\underbrace{O(mnN D)}_{\text{row attention}}.
+\tag{4}
+\]
+
+The first term grows quadratically with the number of columns. The second grows quadratically with context size when scoring a single query, since \(n=N+1\). This gives two reasons why the cost of a cell-token model can vary across tables. Section\nobreakspace{}\ref{sec:3} describes the nanoMaternalPFN architecture, and Section\nobreakspace{}\ref{sec:4} measures inference latency across task and context settings. Appendix\nobreakspace{}\ref{app:A} gives a fuller discussion of related work.

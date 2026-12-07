@@ -1,0 +1,13 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "threads_per_process": 1,
+  "paired_frozen_task_budget_settings": 24,
+  "fresh_processes": 24,
+  "warmup": 5,
+  "timed_single_query_calls": 30,
+  "page_cache": "normal OS state",
+  "first_prediction_scope": "Python process launch through first probability",
+  "tiny_checkpoint_sha256": "439b4cbdc752ffd4e8370361fe6689d2c9aa0a56ff79d7b9abfdafff594be381",
+  "tiny_checkpoint_bytes": 1449354
+}

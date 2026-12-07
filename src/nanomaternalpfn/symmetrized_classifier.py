@@ -6,6 +6,7 @@ A finite sample of feature shuffles is NOT guaranteed feature-permutation
 invariant. Context-prior adjustment is exploratory and uses unlabeled query
 features, so it is transductive; it is disabled by default.
 """
+
 from itertools import permutations
 
 import numpy as np
@@ -52,8 +53,16 @@ class SymmetrizedNanoMaternalPFNClassifier:
     Query batches are small to avoid quadratic row-attention memory.
     No model retraining or held-out label tuning occurs.
     """
-    def __init__(self, checkpoint, *, device="cpu", query_batch_size=8,
-                 n_feature_permutations=1, feature_seed=42):
+
+    def __init__(
+        self,
+        checkpoint,
+        *,
+        device="cpu",
+        query_batch_size=8,
+        n_feature_permutations=1,
+        feature_seed=42,
+    ):
         if query_batch_size < 1 or n_feature_permutations < 1:
             raise ValueError("query batch size and feature permutations must be positive")
         self.checkpoint = checkpoint
@@ -83,9 +92,7 @@ class SymmetrizedNanoMaternalPFNClassifier:
     def _feature_permutations(self):
         d = self.X_.shape[1]
         rng = np.random.default_rng(self.feature_seed)
-        return [np.arange(d)] + [
-            rng.permutation(d) for _ in range(self.n_feature_permutations - 1)
-        ]
+        return [np.arange(d)] + [rng.permutation(d) for _ in range(self.n_feature_permutations - 1)]
 
     @torch.inference_mode()
     def predict_proba(self, X):
@@ -105,12 +112,13 @@ class SymmetrizedNanoMaternalPFNClassifier:
                 for start in range(0, len(x), self.query_batch_size):
                     stop = min(start + self.query_batch_size, len(x))
                     query_columns = x[start:stop, col_perm]
-                    xx = torch.as_tensor(np.concatenate(
-                        [context_columns, query_columns], axis=0
-                    )[None], device=self.device)
-                    predicted = self.model.predict_proba(
-                        xx, y_ctx, n_classes=n_classes
-                    )[0].cpu().numpy()
+                    xx = torch.as_tensor(
+                        np.concatenate([context_columns, query_columns], axis=0)[None],
+                        device=self.device,
+                    )
+                    predicted = (
+                        self.model.predict_proba(xx, y_ctx, n_classes=n_classes)[0].cpu().numpy()
+                    )
                     # Original class j is output column class_map[j].
                     accum[start:stop] += predicted[:, class_map]
         accum /= len(feature_maps) * len(all_class_maps)

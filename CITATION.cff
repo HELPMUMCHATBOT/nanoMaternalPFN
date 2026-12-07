@@ -1,0 +1,63 @@
+cff-version: 1.2.0
+message: Please cite the accompanying research preprint.
+title: 'nanoMaternalPFN: A Family of Efficient Lightweight Tabular Foundation Models
+  for Maternal and Perinatal Health Prediction'
+type: software
+authors:
+- given-names: Jeremiah
+  family-names: Adepoju
+  affiliation: HelpMum Africa
+- given-names: Thanni
+  family-names: Adewuyi
+  affiliation: HelpMum Africa
+- given-names: Qahhar
+  family-names: Okenla
+  affiliation: HelpMum Africa
+- given-names: Sandra
+  family-names: Oko-Oba
+  affiliation: HelpMum Africa
+- given-names: Lily
+  family-names: Aimas-Love
+  affiliation: HelpMum Africa
+- given-names: Ephraim
+  family-names: Usani
+  affiliation: HelpMum Africa
+- given-names: Azeemah
+  family-names: Bayero
+  affiliation: HelpMum Africa
+- given-names: Abiodun
+  family-names: Adereni
+  affiliation: HelpMum Africa
+repository-code: https://github.com/HELPMUMCHATBOT/nanoMaternalPFN
+license: Apache-2.0
+preferred-citation:
+  type: article
+  title: 'nanoMaternalPFN: A Family of Efficient Lightweight Tabular Foundation Models
+    for Maternal and Perinatal Health Prediction'
+  authors:
+  - given-names: Jeremiah
+    family-names: Adepoju
+    affiliation: HelpMum Africa
+  - given-names: Thanni
+    family-names: Adewuyi
+    affiliation: HelpMum Africa
+  - given-names: Qahhar
+    family-names: Okenla
+    affiliation: HelpMum Africa
+  - given-names: Sandra
+    family-names: Oko-Oba
+    affiliation: HelpMum Africa
+  - given-names: Lily
+    family-names: Aimas-Love
+    affiliation: HelpMum Africa
+  - given-names: Ephraim
+    family-names: Usani
+    affiliation: HelpMum Africa
+  - given-names: Azeemah
+    family-names: Bayero
+    affiliation: HelpMum Africa
+  - given-names: Abiodun
+    family-names: Adereni
+    affiliation: HelpMum Africa
+  year: 2026
+# TODO: Add the arXiv identifier after assignment.

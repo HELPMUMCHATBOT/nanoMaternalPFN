@@ -3,6 +3,7 @@
 The same context draws and fixed test rows are reused for all methods.
 No preprocessing or model weights are fitted on the test set.
 """
+
 import csv
 import hashlib
 import json
@@ -10,20 +11,27 @@ from pathlib import Path
 
 import numpy as np
 from sklearn.metrics import accuracy_score, roc_auc_score
-from .baselines import get_baseline
-from .calibration import multiclass_brier, ece
-from ..classifier import NanoMaternalPFNClassifier
-from ..adaptive_classifier import AdaptiveNanoMaternalPFNClassifier
 
+from ..adaptive_classifier import AdaptiveNanoMaternalPFNClassifier
+from ..classifier import NanoMaternalPFNClassifier
+from .baselines import get_baseline
+from .calibration import ece, multiclass_brier
 
 FIELDS = ("method", "context", "seed", "accuracy", "brier", "ece15", "auroc")
 
 
 def evaluate(
-    manifest_path, checkpoint=None, methods=("logistic", "random_forest"),
-    output="artifacts/results/transfer.csv", query_batch_size=16,
-    max_draws=None, contexts=None, pfn_kwargs=None,
-    adaptive_checkpoints=None, adaptive_kwargs=None, baseline_kwargs=None,
+    manifest_path,
+    checkpoint=None,
+    methods=("logistic", "random_forest"),
+    output="artifacts/results/transfer.csv",
+    query_batch_size=16,
+    max_draws=None,
+    contexts=None,
+    pfn_kwargs=None,
+    adaptive_checkpoints=None,
+    adaptive_kwargs=None,
+    baseline_kwargs=None,
     resume=False,
 ):
     """Evaluate all applicable frozen contexts against one fixed test pool.
@@ -60,10 +68,13 @@ def evaluate(
             for old in reader:
                 row = {}
                 for field in FIELDS:
-                    row[field] = (int(old[field]) if field in ("context", "seed")
-                                  else float(old[field]) if field in
-                                  ("auroc", "accuracy", "brier", "ece15")
-                                  else old[field])
+                    row[field] = (
+                        int(old[field])
+                        if field in ("context", "seed")
+                        else float(old[field])
+                        if field in ("auroc", "accuracy", "brier", "ece15")
+                        else old[field]
+                    )
                 key = (row["method"], row["context"], row["seed"])
                 if key in existing_keys:
                     raise ValueError(f"Duplicate row in {output}: {key}")
@@ -79,14 +90,22 @@ def evaluate(
                 raise ValueError("pretrained checkpoint required for PFN comparison")
             if method == "adaptive" and not adaptive_checkpoints:
                 raise ValueError("adaptive method needs two checkpoints")
-            pfn = (NanoMaternalPFNClassifier(
-                checkpoint, query_batch_size=query_batch_size,
-                **(pfn_kwargs or {})
-            ) if method == "pfn" else None)
-            adaptive = (AdaptiveNanoMaternalPFNClassifier(
-                adaptive_checkpoints, query_batch_size=query_batch_size,
-                **(adaptive_kwargs or {})
-            ) if method == "adaptive" else None)
+            pfn = (
+                NanoMaternalPFNClassifier(
+                    checkpoint, query_batch_size=query_batch_size, **(pfn_kwargs or {})
+                )
+                if method == "pfn"
+                else None
+            )
+            adaptive = (
+                AdaptiveNanoMaternalPFNClassifier(
+                    adaptive_checkpoints,
+                    query_batch_size=query_batch_size,
+                    **(adaptive_kwargs or {}),
+                )
+                if method == "adaptive"
+                else None
+            )
             for budget, all_draws in sorted(
                 manifest["context_draws"].items(), key=lambda kv: int(kv[0])
             ):
@@ -98,23 +117,38 @@ def evaluate(
                         continue
                     draw = np.asarray(draw, dtype=int)
                     if len(np.unique(y[draw])) < 2:
-                        skipped.append({
-                            "method": method, "context": int(budget),
-                            "seed": seed, "reason": "single_context_class",
-                        })
+                        skipped.append(
+                            {
+                                "method": method,
+                                "context": int(budget),
+                                "seed": seed,
+                                "reason": "single_context_class",
+                            }
+                        )
                         continue
-                    estimator = (pfn if pfn is not None else
-                                 adaptive if adaptive is not None else
-                                 get_baseline(method, seed, **(baseline_kwargs or {})))
+                    estimator = (
+                        pfn
+                        if pfn is not None
+                        else adaptive
+                        if adaptive is not None
+                        else get_baseline(method, seed, **(baseline_kwargs or {}))
+                    )
                     estimator.fit(X[draw], y[draw])
                     if adaptive is not None:
                         diag_path = output.with_suffix(".adaptive_diagnostics.jsonl")
                         with diag_path.open("a") as handle:
-                            handle.write(json.dumps({
-                                "dataset": manifest_path.stem,
-                                "context": int(budget), "seed": seed,
-                                **estimator.diagnostics_,
-                            }, sort_keys=True) + "\n")
+                            handle.write(
+                                json.dumps(
+                                    {
+                                        "dataset": manifest_path.stem,
+                                        "context": int(budget),
+                                        "seed": seed,
+                                        **estimator.diagnostics_,
+                                    },
+                                    sort_keys=True,
+                                )
+                                + "\n"
+                            )
                     pred = estimator.predict_proba(X[test])
                     aligned = np.zeros((len(test), len(classes)))
                     for j, c in enumerate(estimator.classes_):
@@ -126,27 +160,33 @@ def evaluate(
                         raise RuntimeError(f"Invalid predicted probabilities: {method}")
                     truth = np.searchsorted(classes, y[test])
                     scores = {
-                        "method": method, "context": int(budget), "seed": seed,
-                        "accuracy": float(accuracy_score(
-                            y[test], classes[aligned.argmax(axis=1)]
-                        )),
+                        "method": method,
+                        "context": int(budget),
+                        "seed": seed,
+                        "accuracy": float(accuracy_score(y[test], classes[aligned.argmax(axis=1)])),
                         "brier": multiclass_brier(truth, aligned),
                         "ece15": ece(truth, aligned),
                     }
                     try:
-                        scores["auroc"] = float(roc_auc_score(
-                            truth, aligned[:, 1] if len(classes) == 2 else aligned,
-                            multi_class="ovr",
-                        ))
+                        scores["auroc"] = float(
+                            roc_auc_score(
+                                truth,
+                                aligned[:, 1] if len(classes) == 2 else aligned,
+                                multi_class="ovr",
+                            )
+                        )
                     except ValueError:
                         scores["auroc"] = float("nan")
                     writer.writerow(scores)
                     file.flush()  # A partial run retains its completed observations.
                     results.append(scores)
-                    print(f"{manifest_path.stem} {method} context={budget} "
-                          f"draw={seed + 1}/{len(draws)} "
-                          f"auroc={scores['auroc']:.4f} "
-                          f"brier={scores['brier']:.4f}", flush=True)
+                    print(
+                        f"{manifest_path.stem} {method} context={budget} "
+                        f"draw={seed + 1}/{len(draws)} "
+                        f"auroc={scores['auroc']:.4f} "
+                        f"brier={scores['brier']:.4f}",
+                        flush=True,
+                    )
     if skipped:
         output.with_suffix(".skipped.json").write_text(json.dumps(skipped, indent=2))
     return results

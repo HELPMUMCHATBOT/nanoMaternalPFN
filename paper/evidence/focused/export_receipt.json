@@ -1,0 +1,10 @@
+{
+  "checkpoint_sha256": "439b4cbdc752ffd4e8370361fe6689d2c9aa0a56ff79d7b9abfdafff594be381",
+  "onnx_sha256": "68aca543e2ae64c9bbbc5348e9cd9ed7ee1066ed4c49182d91b06d62ac0286ef",
+  "checkpoint_bytes": 1449354,
+  "onnx_bytes": 1523543,
+  "torch": "2.5.1+cpu",
+  "onnxruntime": "1.20.1",
+  "logit_parity_fixtures": 12,
+  "max_abs_logit_error": 4.76837158203125e-07
+}
