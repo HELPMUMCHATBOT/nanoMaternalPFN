@@ -72,3 +72,11 @@ The owner approved the one advanced archive branch. The annotated tags are the a
 The research-archive-20261207 release records the branch/tag table. The paper-evidence-v1 release holds 20 files and a checksums file. The publishing workflow verified the upload by downloading the files again. The reconstructed split package matches its original SHA-256.
 
 The baseline GitHub Actions CI passed before the file moves (run 47839888741). The local wheel build and aggregate checks for 471 draws and 24 settings passed. The final December 7 PDF is included verbatim. The source build currently corresponds to December 3.
+
+## Draft pull request verification
+
+[Pull request 4](https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/pull/4) targets main. At the initial restructure commit, both Python matrix jobs passed the tests, wheel build and clean-install smoke test. The Python 3.10 suite recorded 104 passes and one skip. The paper workflow compiled the three December 3 wrappers and checked the logs for unresolved references. After formatting, Ruff 0.11.13 passed locally. Historical report literals retain their original line breaks. The vendored upstream implementation is unchanged.
+
+The 315 source paths comprise 197 moves, 95 retained paths, 21 release inputs and two empty markers kept only in the archive. The reviewed tree contains no dangling symbolic links or files larger than 1 MB. Legacy runner links are intentional to support the archived AWS commands.
+
+Both v2 Tiny checkpoints are 1,449,354 bytes. The Tiny Generic ONNX graph is 1,523,543 bytes. Their SHA-256 digests match the paper receipts. A public Hub commit and verification of downloads are still pending.

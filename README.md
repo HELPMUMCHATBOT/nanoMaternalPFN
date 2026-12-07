@@ -40,7 +40,7 @@ print(probabilities)
 | Checkpoint | Parameters | Prior | SHA-256 prefix | PyTorch file | Download |
 |---|---:|---|---|---|---|
 | nanoMaternalPFN-Tiny-Generic-v2 | 356,547 | Generic | 439b4cbd | 1.45 MB | Publication pending |
-| nanoMaternalPFN-Tiny-Mix70-v2 | 356,547 | 70% maternal-informed tasks | 9925caf0 | See verified file | Publication pending |
+| nanoMaternalPFN-Tiny-Mix70-v2 | 356,547 | 70% maternal-informed tasks | 9925caf0 | 1.45 MB | Publication pending |
 
 ## Results
 
