@@ -1,6 +1,6 @@
 # nanoMaternalPFN: A Family of Efficient Lightweight Tabular Foundation Models for Maternal and Perinatal Health Prediction
 
-[![Tests](https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/actions/workflows/tests.yml/badge.svg)](https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/actions/workflows/tests.yml) · Apache-2.0 · Python 3.10+ · [Paper](paper/)
+[![Tests](https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/actions/workflows/tests.yml/badge.svg)](https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/actions/workflows/tests.yml) · Apache-2.0 · Python 3.10+ · [ICML paper](paper/preprints/nanoMaternalPFN_ICML_v7.pdf) · [NeurIPS paper](paper/preprints/nanoMaternalPFN_NeurIPS_v7.pdf)
 
 nanoMaternalPFN is a family of lightweight prior-fitted networks for research on few-label maternal and perinatal classification. Pretrained weights stay frozen during prediction.
 

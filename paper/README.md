@@ -1,18 +1,25 @@
 # Paper versions
 
-[Final ICML v6 PDF, 7 December 2026](preprints/nanoMaternalPFN_ICML_v6.pdf). The LaTeX wrappers below build the 3 December revision. Final v6 source is pending.
+The current manuscript is available in two formats. The files below are the supplied v7 PDFs.
 
-## Figures in the final ICML v6 paper
+| Format | Pages | SHA-256 |
+|---|---:|---|
+| [ICML v7](preprints/nanoMaternalPFN_ICML_v7.pdf) | 20 | `915f9cda1a173e676da458852018db77ca4e7da33f2be51cb53a348300299417` |
+| [NeurIPS v7](preprints/nanoMaternalPFN_NeurIPS_v7.pdf) | 22 | `210a1167b5ec746a2b94653568b08254f1252c32e5527ecce392252c76d3028f` |
 
-| Figure | Subject | PDF page |
-|---|---|---|
-| 1 | Discrimination and inference cost at 16–64 labels | [3](preprints/nanoMaternalPFN_ICML_v6.pdf#page=3) |
-| 2 | Attention patterns for tabular in-context learning | [3](preprints/nanoMaternalPFN_ICML_v6.pdf#page=3) |
-| 3 | Overview of nanoMaternalPFN | [5](preprints/nanoMaternalPFN_ICML_v6.pdf#page=5) |
-| 4 | Information flow through one nanoMaternalPFN block | [12](preprints/nanoMaternalPFN_ICML_v6.pdf#page=12) |
-| 5 | Task-level Brier skill against context-fitted class frequencies | [14](preprints/nanoMaternalPFN_ICML_v6.pdf#page=14) |
-| 6 | Development results by labeled-context budget | [15](preprints/nanoMaternalPFN_ICML_v6.pdf#page=15) |
-| 7 | Controlled synthetic-prior sweep | [16](preprints/nanoMaternalPFN_ICML_v6.pdf#page=16) |
+The [ICML v6 PDF](preprints/nanoMaternalPFN_ICML_v6.pdf) is an earlier revision. The checked-in LaTeX wrappers build the December 3 revision. The v7 source bundle is pending.
+
+## Figures in v7
+
+| Figure | Subject | ICML page | NeurIPS page |
+|---|---|---:|---:|
+| 1 | Discrimination and inference cost at 16–64 labels | [3](preprints/nanoMaternalPFN_ICML_v7.pdf#page=3) | [2](preprints/nanoMaternalPFN_NeurIPS_v7.pdf#page=2) |
+| 2 | Attention patterns for tabular in-context learning | [3](preprints/nanoMaternalPFN_ICML_v7.pdf#page=3) | [4](preprints/nanoMaternalPFN_NeurIPS_v7.pdf#page=4) |
+| 3 | Overview of nanoMaternalPFN | [5](preprints/nanoMaternalPFN_ICML_v7.pdf#page=5) | [5](preprints/nanoMaternalPFN_NeurIPS_v7.pdf#page=5) |
+| 4 | Information flow through one nanoMaternalPFN block | [12](preprints/nanoMaternalPFN_ICML_v7.pdf#page=12) | [13](preprints/nanoMaternalPFN_NeurIPS_v7.pdf#page=13) |
+| 5 | Task-level Brier skill against context-fitted class frequencies | [14](preprints/nanoMaternalPFN_ICML_v7.pdf#page=14) | [15](preprints/nanoMaternalPFN_NeurIPS_v7.pdf#page=15) |
+| 6 | Development results by labeled-context budget | [15](preprints/nanoMaternalPFN_ICML_v7.pdf#page=15) | [16](preprints/nanoMaternalPFN_NeurIPS_v7.pdf#page=16) |
+| 7 | Controlled synthetic-prior sweep | [16](preprints/nanoMaternalPFN_ICML_v7.pdf#page=16) | [17](preprints/nanoMaternalPFN_NeurIPS_v7.pdf#page=17) |
 
 The [archived development plots](https://github.com/HELPMUMCHATBOT/nanoMaternalPFN-research-archive/tree/a80c871b0923d5a8dd508029fc3c9eae690e0d20/research/c1_c6_20261113/figures) include the later measured-figure revision.
 
