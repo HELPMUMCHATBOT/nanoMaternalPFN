@@ -80,3 +80,9 @@ The baseline GitHub Actions CI passed before the file moves (run 47839888741). T
 The 315 source paths comprise 197 moves, 95 retained paths, 21 release inputs and two empty markers kept only in the archive. The reviewed tree contains no dangling symbolic links or files larger than 1 MB. Legacy runner links are intentional to support the archived AWS commands.
 
 Both v2 Tiny checkpoints are 1,449,354 bytes. The Tiny Generic ONNX graph is 1,523,543 bytes. Their SHA-256 digests match the paper receipts. A public Hub commit and verification of downloads are still pending.
+
+## Final software verification
+
+At commit `6c1a3cc3b53b7d5a50d480e805ccf5f4e2839ac7`, the [Python matrix](https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/actions/runs/47843732352), [lint](https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/actions/runs/47843732302) and [paper build](https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/actions/runs/47843732301) passed. Before restructuring, the suite had 103 passes and one skip. The final Python 3.12 suite had 105 passes and one skip, including the new README and ONNX tests. CI verified wheel installation and compiled all three December 3 paper wrappers.
+
+All 49 retained or moved CSV and JSON files matched their original bytes. The SHA-256 of the final December 7 PDF matches the supplied file: `9afa12ea75d8e53caeae0c476693bc2e1af7f07ef73663ce627af320511ba4c8`. The paper index identifies all seven final figures by page. The v6 LaTeX source and public weights remain pending.
