@@ -10,3 +10,9 @@ artifacts/data_processed/*
 data/raw/
 !artifacts/checkpoints/.gitkeep
 !artifacts/priors_h5/.gitkeep
+
+artifacts/
+checkpoints/
+build/
+dist/
+.ruff_cache/

@@ -4,18 +4,43 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nanomaternalpfn"
-version = "0.1.0"
+version = "0.2.0"
+license = {text = "Apache-2.0"}
+authors = [{name = "Jeremiah Adepoju"}, {name = "Thanni Adewuyi"}, {name = "Qahhar Okenla"}, {name = "Sandra Oko-Oba"}, {name = "Lily Aimas-Love"}, {name = "Ephraim Usani"}, {name = "Azeemah Bayero"}, {name = "Abiodun Adereni"}]
 description = "Research-only missingness-aware maternal tabular PFN"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["torch>=2.2", "numpy>=1.26", "pandas>=2.0", "scipy>=1.11", "scikit-learn>=1.4", "h5py>=3.9", "pyyaml>=6"]
 
+[project.urls]
+Homepage = "https://github.com/HELPMUMCHATBOT/nanoMaternalPFN"
+Paper = "https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/tree/chore/repo-restructure/paper"
+Issues = "https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/issues"
+
 [project.optional-dependencies]
 edge = ["onnx>=1.16", "onnxruntime>=1.18", "psutil>=5.9"]
 boosting = ["xgboost>=2", "lightgbm>=4"]
-paper = ["xgboost>=2,<4", "lightgbm>=4,<5", "tabpfn>=9,<10", "onnx>=1.16", "onnxruntime>=1.18", "psutil>=5.9"]
+paper = ["catboost", "matplotlib", "pdfplumber", "xgboost>=2,<4", "lightgbm>=4,<5", "tabpfn>=9,<10", "onnx>=1.16", "onnxruntime>=1.18", "psutil>=5.9"]
 test = ["pytest>=8"]
 data = ["ucimlrepo>=0.0.7", "boto3>=1.34"]
+
+hub = ["huggingface_hub"]
+dev = ["pytest>=8", "ruff==0.11.13", "pre-commit", "build"]
+pretrain = ["h5py>=3.9", "pyyaml>=6"]
+all = ["nanomaternalpfn[edge,pretrain,paper,data,hub,dev]"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: long-running checks", "network: requires network access"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.setuptools.package-data]
+"nanomaternalpfn.third_party.nanotabpfn" = ["LICENSE"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

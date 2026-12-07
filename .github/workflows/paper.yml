@@ -1,0 +1,28 @@
+name: paper
+on:
+  push:
+    paths: ['paper/**', '.github/workflows/paper.yml']
+  pull_request:
+    paths: ['paper/**', '.github/workflows/paper.yml']
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install numpy matplotlib
+      - run: python paper/scripts/build_results.py
+      - uses: xu-cheng/latex-action@v3
+        with:
+          working_directory: paper
+          root_file: |
+            neurips.tex
+            icml.tex
+            neurips_review.tex
+      - run: |
+          if grep -E 'There were undefined (references|citations)|Citation .* undefined|Reference .* undefined' paper/*.log; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: december-3-paper-builds
+          path: paper/*.pdf
