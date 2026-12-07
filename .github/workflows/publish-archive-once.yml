@@ -1,4 +1,4 @@
-name: Publish verified research archive
+name: Publish and verify frozen evidence assets
 on:
   push:
     branches: [chore/repo-restructure]
@@ -9,12 +9,23 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - name: Publish the archive release at the frozen focused revision
+      - uses: actions/checkout@v4
+      - name: Verify inputs and publish a draft before checking the uploaded bytes
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: HELPMUMCHATBOT/nanoMaternalPFN
+        shell: bash
         run: |
-          set -eu
-          curl --fail --silent --show-error --location 'https://raw.githubusercontent.com/HELPMUMCHATBOT/nanoMaternalPFN-research-archive/39ce4bb74e5880850f3b3c929d579258374f7cd7/README.md' -o archive-notes.md
-          echo 'a59ca510e57d7616acde572478b2795577553f2baea616dac3304fd4ef7a64bb  archive-notes.md' | sha256sum -c -
-          gh release create research-archive-20261207 --target 9cee0ee0c228c715e027be3dcddb447ea075cbe5 --title 'Research archive, 7 December 2026' --notes-file archive-notes.md --latest=false
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/assets" "$RUNNER_TEMP/downloads"
+          while IFS=$'\t' read -r digest asset source; do
+            IFS='|' read -ra parts <<< "$source"
+            cat -- "${parts[@]}" > "$RUNNER_TEMP/assets/$asset"
+            echo "$digest  $asset" >> "$RUNNER_TEMP/checksums"
+          done < <(tail -n +2 paper/evidence/release-assets.tsv)
+          (cd "$RUNNER_TEMP/assets" && sha256sum -c "$RUNNER_TEMP/checksums")
+          gh release create paper-evidence-v1 --draft --target 9cee0ee0c228c715e027be3dcddb447ea075cbe5 --title 'Paper evidence v1' --notes 'Frozen research packages and checksums from the focused paper revision.'
+          gh release upload paper-evidence-v1 "$RUNNER_TEMP/assets/"* "$RUNNER_TEMP/checksums#SHA-256 checksums"
+          gh release download paper-evidence-v1 --dir "$RUNNER_TEMP/downloads"
+          (cd "$RUNNER_TEMP/downloads" && sha256sum -c "$RUNNER_TEMP/checksums")
+          gh release edit paper-evidence-v1 --draft=false --latest=false
