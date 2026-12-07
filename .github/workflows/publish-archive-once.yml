@@ -1,0 +1,20 @@
+name: Publish verified research archive
+on:
+  push:
+    branches: [chore/repo-restructure]
+    paths: [.github/workflows/publish-archive-once.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish the archive release at the frozen focused revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: HELPMUMCHATBOT/nanoMaternalPFN
+        run: |
+          set -eu
+          curl --fail --silent --show-error --location 'https://raw.githubusercontent.com/HELPMUMCHATBOT/nanoMaternalPFN-research-archive/39ce4bb74e5880850f3b3c929d579258374f7cd7/README.md' -o archive-notes.md
+          echo 'a59ca510e57d7616acde572478b2795577553f2baea616dac3304fd4ef7a64bb  archive-notes.md' | sha256sum -c -
+          gh release create research-archive-20261207 --target 9cee0ee0c228c715e027be3dcddb447ea075cbe5 --title 'Research archive, 7 December 2026' --notes-file archive-notes.md --latest=false
