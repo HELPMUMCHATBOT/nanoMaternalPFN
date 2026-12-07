@@ -9,6 +9,7 @@ leaves no partial measured tree, and a rerun never overwrites verified data.
 All model execution paths in original AWS provenance are preserved.
 Patient-level outputs remain private and must NOT enter a public Git repo.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -43,8 +44,7 @@ def _safe_tar_path(member: tarfile.TarInfo) -> Path | None:
     if member.isdir() and name in ("", "."):
         return None
     parts = name.split("/")
-    if (any(part in ("", ".", "..") for part in parts)
-            or ":" in parts[0]):
+    if any(part in ("", ".", "..") for part in parts) or ":" in parts[0]:
         raise RuntimeError(f"Unsafe evaluation artifact path: {member.name!r}")
     if member.size < 0 or member.size > MAX_MEMBER_BYTES:
         raise RuntimeError(f"Unreasonable evaluation member size: {member.name}")
@@ -110,21 +110,27 @@ def verify_measured_results(extracted: Path, expected_fingerprint: str) -> dict:
     if not provenance.is_file() or not summary.is_file():
         raise RuntimeError("AWS output lacks verification and complete provenance")
     observed = json.loads(summary.read_text()).get("observed_evidence_status", {})
-    missing = [name for name in REQUIRED
-               if observed.get(name, {}).get("status") != "measured_verified"]
+    missing = [
+        name for name in REQUIRED if observed.get(name, {}).get("status") != "measured_verified"
+    ]
     if missing:
-        raise RuntimeError("AWS campaign artifact does not verify retrospective phases: "
-                           + ", ".join(missing))
+        raise RuntimeError(
+            "AWS campaign artifact does not verify retrospective phases: " + ", ".join(missing)
+        )
     meta = json.loads(provenance.read_text())
     if not meta.get("completed") or meta.get("input_fingerprint_sha256") != expected_fingerprint:
-        raise RuntimeError("AWS evaluation provenance is incomplete or has a different frozen input fingerprint")
+        raise RuntimeError(
+            "AWS evaluation provenance is incomplete or has a different frozen input fingerprint"
+        )
     verified = meta.get("verified_experiments", [])
     if any(name not in verified for name in REQUIRED):
         raise RuntimeError("AWS evaluation provenance lacks a required verified phase")
     return meta
 
 
-def publish_verified_extraction(staging: Path, extracted: Path, *, recover_partial: bool = False) -> Path | None:
+def publish_verified_extraction(
+    staging: Path, extracted: Path, *, recover_partial: bool = False
+) -> Path | None:
     """Install a verified extraction; preserve any earlier partial extraction.
 
     This is invoked only AFTER both evidence and fingerprint validation.
@@ -167,24 +173,34 @@ def publish_verified_extraction(staging: Path, extracted: Path, *, recover_parti
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--job-file", type=Path,
-                   default=Path("artifacts/results/e1_e12/aws_full_evaluation_job.json"))
-    p.add_argument("--output", type=Path,
-                   default=Path("artifacts/results/e1_e12/aws_evaluation_received"))
-    p.add_argument("--recover-partial", action="store_true",
-                   help="Preserve a previous partial measured folder under a unique backup; "
-                        "install only after verified fresh extraction")
+    p.add_argument(
+        "--job-file",
+        type=Path,
+        default=Path("artifacts/results/e1_e12/aws_full_evaluation_job.json"),
+    )
+    p.add_argument(
+        "--output", type=Path, default=Path("artifacts/results/e1_e12/aws_evaluation_received")
+    )
+    p.add_argument(
+        "--recover-partial",
+        action="store_true",
+        help="Preserve a previous partial measured folder under a unique backup; "
+        "install only after verified fresh extraction",
+    )
     args = p.parse_args()
     if not args.job_file.is_file():
         raise FileNotFoundError(f"No recorded AWS evaluation submission: {args.job_file}")
     job = json.loads(args.job_file.read_text())
     import boto3
+
     session = boto3.Session(region_name=job["region"])
     sm = session.client("sagemaker")
     detail = sm.describe_training_job(TrainingJobName=job["job_name"])
     if detail["TrainingJobStatus"] != "Completed":
-        raise RuntimeError(f"Evaluation not completed: {detail['TrainingJobStatus']}, "
-                           f"reason={detail.get('FailureReason')}")
+        raise RuntimeError(
+            f"Evaluation not completed: {detail['TrainingJobStatus']}, "
+            f"reason={detail.get('FailureReason')}"
+        )
     uri = detail.get("ModelArtifacts", {}).get("S3ModelArtifacts")
     parsed = urlparse(uri or "")
     if parsed.scheme != "s3" or not parsed.netloc or not parsed.path.endswith("/model.tar.gz"):
@@ -199,7 +215,8 @@ def main() -> None:
     if not archive_path.exists():
         # A successful first download can be reused after a failed extraction.
         session.client("s3").download_file(
-            parsed.netloc, parsed.path.lstrip("/"), str(archive_path))
+            parsed.netloc, parsed.path.lstrip("/"), str(archive_path)
+        )
     extracted = args.output / "measured"
     # The first downloader could leave a nonempty partial 'measured' tree.
     # A recover operation keeps its exact bytes in a unique sibling folder,
@@ -208,21 +225,25 @@ def main() -> None:
         staging = Path(tmp) / "staging"
         extraction_stats = extract_evaluation_archive(archive_path, staging)
         meta = verify_measured_results(staging, job["fingerprint_sha256"])
-        backup = publish_verified_extraction(staging, extracted,
-                                             recover_partial=args.recover_partial)
+        backup = publish_verified_extraction(
+            staging, extracted, recover_partial=args.recover_partial
+        )
 
-    write_json(args.output / "RECEIPT.json", {
-        "sagemaker_job": job["job_name"],
-        "training_job_status": "Completed",
-        "model_archive_s3": uri,
-        "model_archive_sha256": sha256(archive_path),
-        "input_fingerprint_sha256": meta["input_fingerprint_sha256"],
-        "verified_phases": list(REQUIRED),
-        "extraction": extraction_stats,
-        "previous_partial_extraction_backup": str(backup) if backup else None,
-        "original_aws_execution_paths_preserved": True,
-        "clinical_data_should_not_be_committed_to_public_git": True,
-    })
+    write_json(
+        args.output / "RECEIPT.json",
+        {
+            "sagemaker_job": job["job_name"],
+            "training_job_status": "Completed",
+            "model_archive_s3": uri,
+            "model_archive_sha256": sha256(archive_path),
+            "input_fingerprint_sha256": meta["input_fingerprint_sha256"],
+            "verified_phases": list(REQUIRED),
+            "extraction": extraction_stats,
+            "previous_partial_extraction_backup": str(backup) if backup else None,
+            "original_aws_execution_paths_preserved": True,
+            "clinical_data_should_not_be_committed_to_public_git": True,
+        },
+    )
     print("RETRIEVED VERIFIED FULL AWS EVALUATION", job["job_name"])
     print("Research output:", extracted)
     if backup is not None:

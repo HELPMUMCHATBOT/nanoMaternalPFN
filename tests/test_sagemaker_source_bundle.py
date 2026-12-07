@@ -3,8 +3,9 @@
 Gitignore does not control what is copied into SageMaker source_dir. These
 tests protect against reintroducing .venv and multi-gigabyte model artifacts.
 """
-from pathlib import Path
+
 import importlib.util
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location(

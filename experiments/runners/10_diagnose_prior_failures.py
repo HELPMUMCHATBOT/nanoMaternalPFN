@@ -7,6 +7,7 @@ Usage from nanoMaternalPFN root:
 Never edits frozen manifests, original checkpoints or downstream_full results.
 This script DOES NOT use held-out test labels for choosing a class mapping.
 """
+
 import argparse
 import hashlib
 import itertools
@@ -16,6 +17,7 @@ from pathlib import Path
 import numpy as np
 import torch
 from sklearn.metrics import roc_auc_score
+
 from nanomaternalpfn.model import ModelConfig, NanoMaternalPFN
 
 ARMS = ("tiny_generic", "tiny_mixture", "base_generic", "base_mixture")
@@ -52,7 +54,8 @@ def maybe_auc(y, p):
         if len(np.unique(y)) != p.shape[1]:
             return None
         auc = roc_auc_score(
-            y, p[:, 1] if p.shape[1] == 2 else p,
+            y,
+            p[:, 1] if p.shape[1] == 2 else p,
             multi_class="ovr",
         )
         return round(float(auc), 6)
@@ -76,8 +79,12 @@ def check_manifest(manifest_dir, name):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--manifest-dir", type=Path, default=Path("artifacts/manifests"))
-    p.add_argument("--checkpoint-dir", type=Path, default=Path("artifacts/results/aws_full_pretrain"))
-    p.add_argument("--output", type=Path, default=Path("artifacts/results/diagnostics/prior_failures.json"))
+    p.add_argument(
+        "--checkpoint-dir", type=Path, default=Path("artifacts/results/aws_full_pretrain")
+    )
+    p.add_argument(
+        "--output", type=Path, default=Path("artifacts/results/diagnostics/prior_failures.json")
+    )
     p.add_argument("--datasets", nargs="+", default=["uci_maternal_risk", "low_birth_weight"])
     p.add_argument("--contexts", type=int, nargs="+", default=[16, 64])
     p.add_argument("--draws", type=int, default=2)
@@ -115,8 +122,12 @@ def main():
                 remaining = train[~np.isin(train, ctx)]
                 ctx_x = X[ctx]
                 is_duplicate = np.any(
-                    np.all(np.isclose(X[remaining, None, :], ctx_x[None, :, :],
-                                      rtol=0, atol=0, equal_nan=True), axis=2),
+                    np.all(
+                        np.isclose(
+                            X[remaining, None, :], ctx_x[None, :, :], rtol=0, atol=0, equal_nan=True
+                        ),
+                        axis=2,
+                    ),
                     axis=1,
                 )
                 queries = remaining[~is_duplicate][: a.queries]
@@ -137,19 +148,27 @@ def main():
                             float(np.mean(np.abs(restore_columns(pp, mapping) - p0)))
                         )
                     row = {
-                        "dataset": dataset, "method": arm,
-                        "context": budget, "draw": draw_idx,
+                        "dataset": dataset,
+                        "method": arm,
+                        "context": budget,
+                        "draw": draw_idx,
                         "n_training_only_queries": len(queries),
                         "prob_std_per_class": np.std(p0, axis=0).round(8).tolist(),
                         "mean_prob_std": round(float(np.std(p0, axis=0).mean()), 8),
                         "mean_probabilities": np.mean(p0, axis=0).round(6).tolist(),
-                        "average_permutation_equivariance_error": round(float(np.mean(permutation_errors)), 6),
+                        "average_permutation_equivariance_error": round(
+                            float(np.mean(permutation_errors)), 6
+                        ),
                         "original_training_only_auc": maybe_auc(qy, p0),
                     }
                     if risk_map is not None:
                         p_semantic = batched_predict(
-                            model, cx, risk_map[cy], qx,
-                            n_classes, a.query_batch_size,
+                            model,
+                            cx,
+                            risk_map[cy],
+                            qx,
+                            n_classes,
+                            a.query_batch_size,
                         )
                         unpermuted = restore_columns(p_semantic, risk_map)
                         row["original_classes"] = classes

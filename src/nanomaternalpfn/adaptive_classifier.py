@@ -3,10 +3,13 @@
 No test/query data or labels determine weights or temperature. This is a
 two-checkpoint ensemble, not a single tiny PFN with unchanged latency/RAM.
 """
+
 from pathlib import Path
+
 import numpy as np
 from scipy.optimize import minimize_scalar
 from sklearn.model_selection import StratifiedKFold
+
 from .classifier import NanoMaternalPFNClassifier
 
 
@@ -18,9 +21,16 @@ def temperature_scale(probs, temperature):
 
 
 class AdaptiveNanoMaternalPFNClassifier:
-    def __init__(self, checkpoints, query_batch_size=8, cv_folds=4,
-                 weight_sharpness=6.0, calibrate=True, estimator_factory=None,
-                 device='cpu'):
+    def __init__(
+        self,
+        checkpoints,
+        query_batch_size=8,
+        cv_folds=4,
+        weight_sharpness=6.0,
+        calibrate=True,
+        estimator_factory=None,
+        device="cpu",
+    ):
         if len(checkpoints) != 2:
             raise ValueError("expected exactly v1 and v2 checkpoints")
         if cv_folds < 2 or weight_sharpness <= 0:
@@ -57,9 +67,7 @@ class AdaptiveNanoMaternalPFNClassifier:
         self.cv_status_ = "insufficient_minority_labels"
         folds = min(self.cv_folds, int(np.bincount(encoded_y).min()))
         if folds >= 2:
-            splitter = StratifiedKFold(
-                n_splits=folds, shuffle=True, random_state=20261111
-            )
+            splitter = StratifiedKFold(n_splits=folds, shuffle=True, random_state=20261111)
             oof = np.full((2, len(y), n_classes), np.nan, dtype=np.float64)
             for train, valid in splitter.split(X, encoded_y):
                 if len(np.unique(y[train])) != n_classes:
@@ -80,13 +88,15 @@ class AdaptiveNanoMaternalPFNClassifier:
                 self.cv_status_ = "cross_fitted"
                 if self.calibrate:
                     oof_mix = np.einsum("k,knc->nc", self.weights_, clipped)
+
                     def objective(log_t):
                         calibrated = temperature_scale(oof_mix, np.exp(log_t))
                         chosen = calibrated[np.arange(len(y)), encoded_y]
-                        return float(-np.log(np.clip(chosen, 1e-7, 1.0)).mean()
-                                     + 0.025 * log_t ** 2)
+                        return float(-np.log(np.clip(chosen, 1e-7, 1.0)).mean() + 0.025 * log_t**2)
+
                     opt = minimize_scalar(
-                        objective, bounds=(np.log(.5), np.log(3.)),
+                        objective,
+                        bounds=(np.log(0.5), np.log(3.0)),
                         method="bounded",
                     )
                     if opt.success and np.isfinite(opt.fun):

@@ -9,6 +9,7 @@ Usage:
   python -m scripts.experiments.compare_aws_eval_inputs \
       --bucket YOUR_PRIVATE_BUCKET --before FIRST_HASH --after SECOND_HASH
 """
+
 from __future__ import annotations
 
 import argparse
@@ -38,7 +39,9 @@ def _verify_manifest(raw: dict, fingerprint: str) -> dict[str, str]:
     return checksums
 
 
-def fetch_hash_map(s3, bucket: str, fingerprint: str, prefix: str = DEFAULT_PREFIX) -> dict[str, str]:
+def fetch_hash_map(
+    s3, bucket: str, fingerprint: str, prefix: str = DEFAULT_PREFIX
+) -> dict[str, str]:
     fingerprint = _validate_fingerprint(fingerprint)
     key = f"{prefix.strip('/')}/{fingerprint}/research.tar.gz"
     # The manifest is written first; 64 KiB generally suffices. Increase the
@@ -60,7 +63,9 @@ def fetch_hash_map(s3, bucket: str, fingerprint: str, prefix: str = DEFAULT_PREF
                 return _verify_manifest(manifest, fingerprint)
         except (EOFError, tarfile.ReadError) as exc:
             if nbytes == 4194304:
-                raise RuntimeError("Could not read manifest from the first 4 MiB of the archive") from exc
+                raise RuntimeError(
+                    "Could not read manifest from the first 4 MiB of the archive"
+                ) from exc
     raise RuntimeError("Could not retrieve research manifest")
 
 
@@ -80,21 +85,28 @@ def compare_maps(before: dict[str, str], after: dict[str, str]) -> dict:
     for name in sorted(names):
         old, new = before.get(name), after.get(name)
         if old != new:
-            changes.append({
-                "path": name, "kind": classify(name),
-                "state": "added" if old is None else ("removed" if new is None else "changed"),
-                "before_sha256": old, "after_sha256": new,
-            })
+            changes.append(
+                {
+                    "path": name,
+                    "kind": classify(name),
+                    "state": "added" if old is None else ("removed" if new is None else "changed"),
+                    "before_sha256": old,
+                    "after_sha256": new,
+                }
+            )
     return {
-        "before_file_count": len(before), "after_file_count": len(after),
+        "before_file_count": len(before),
+        "after_file_count": len(after),
         "unchanged_file_count": len(names) - len(changes),
-        "changed_file_count": len(changes), "changes": changes,
+        "changed_file_count": len(changes),
+        "changes": changes,
         "same_frozen_clinical_inputs": all(
             row["kind"] != "FROZEN_CLINICAL_DATA_OR_MANIFEST" for row in changes
         ),
         "same_pretrained_and_controlled_inputs": all(
-            row["kind"] not in ("PRETRAINED_EXPERT_WEIGHT",
-                                "CONTROLLED_TRAINING_CHECKPOINT_OR_METADATA") for row in changes
+            row["kind"]
+            not in ("PRETRAINED_EXPERT_WEIGHT", "CONTROLLED_TRAINING_CHECKPOINT_OR_METADATA")
+            for row in changes
         ),
     }
 

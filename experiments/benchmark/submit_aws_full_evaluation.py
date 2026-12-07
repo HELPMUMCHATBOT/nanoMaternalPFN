@@ -5,6 +5,7 @@ No training is launched. Default is a no-charge local preflight; --submit
 --confirm-billing are both required for a SageMaker evaluation job.
 Source clinical records and prediction files stay in the user's private S3 bucket.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -32,14 +33,18 @@ def verified_inputs(repo: Path) -> dict:
     manifest_dir, training_dir = repo / MANIFESTS, repo / TRAINING
     preflight = check_existing(manifest_dir, repo / V1, repo / V2)
     if not preflight["ready"]:
-        raise RuntimeError("Missing real frozen inputs or pretrained experts: " + repr(preflight["missing"]))
+        raise RuntimeError(
+            "Missing real frozen inputs or pretrained experts: " + repr(preflight["missing"])
+        )
     groups, missing = trained_groups(training_dir, require_all=True)
     if missing or not all(groups[k] for k in ("E2", "E7", "E11")):
         raise RuntimeError("All controlled model checkpoints must be downloaded from AWS")
     files = {}
     for name in TASKS:
         manifest = manifest_dir / (name + ".json")
-        load_frozen(manifest)  # freeze/overlap and hash verification, not a heuristic presence check
+        load_frozen(
+            manifest
+        )  # freeze/overlap and hash verification, not a heuristic presence check
         for path in (manifest, manifest.with_suffix(".npz")):
             files[str(path.relative_to(repo))] = path
     for dirname in (V1, V2):
@@ -66,10 +71,13 @@ def stage_input_archive(repo: Path, dest: Path) -> dict:
     files = verified_inputs(repo)
     checksums = {name: sha256(path) for name, path in sorted(files.items())}
     fingerprint = hashlib.sha256(json.dumps(checksums, sort_keys=True).encode()).hexdigest()
-    manifest = {"file_sha256": checksums, "fingerprint_sha256": fingerprint,
-                "purpose": "frozen eight-task real retrospective evaluation",
-                "not_external_validation": True,
-                "not_prospective_clinical_data": True}
+    manifest = {
+        "file_sha256": checksums,
+        "fingerprint_sha256": fingerprint,
+        "purpose": "frozen eight-task real retrospective evaluation",
+        "not_external_validation": True,
+        "not_prospective_clinical_data": True,
+    }
     with tempfile.TemporaryDirectory(prefix="nmpfn-stage-") as tmp:
         path = Path(tmp) / "EVAL_INPUT_MANIFEST.json"
         write_json(path, manifest)
@@ -78,16 +86,20 @@ def stage_input_archive(repo: Path, dest: Path) -> dict:
             archive.add(path, arcname=path.name, recursive=False)
             for name, source in sorted(files.items()):
                 archive.add(source, arcname=name, recursive=False)
-    return {"input_files": len(files), "input_fingerprint_sha256": fingerprint,
-            "compressed_input_bytes": dest.stat().st_size}
+    return {
+        "input_files": len(files),
+        "input_fingerprint_sha256": fingerprint,
+        "compressed_input_bytes": dest.stat().st_size,
+    }
 
 
 def stage_source(repo: Path, dest: Path) -> None:
     source = repo / "src/nanomaternalpfn"
     if not (source / "model.py").is_file():
         raise RuntimeError("Source code missing; run in nanoMaternalPFN repository")
-    shutil.copytree(source, dest / "src/nanomaternalpfn",
-                    ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    shutil.copytree(
+        source, dest / "src/nanomaternalpfn", ignore=shutil.ignore_patterns("__pycache__", "*.pyc")
+    )
     for init in ("scripts/__init__.py", "scripts/experiments/__init__.py"):
         path = repo / init
         destination = dest / init
@@ -120,15 +132,23 @@ def main() -> None:
     if Path.cwd().resolve() != REPO.resolve():
         raise SystemExit("Run from the nanoMaternalPFN repository root")
     files = verified_inputs(REPO)
-    digest = hashlib.sha256(json.dumps({key: sha256(value) for key, value in sorted(files.items())},
-                                       sort_keys=True).encode()).hexdigest()
-    overview = {"ready": True, "frozen_tasks": len(TASKS),
-                "controlled_training_models": len(make_matrix()),
-                "input_file_count": len(files), "fingerprint_sha256": digest,
-                "billable_job_requested": args.submit,
-                "instance_type": args.instance_type, "region": args.region,
-                "evaluation": ["E2", "E3", "E4", "E5", "E6", "E7", "E8", "E10", "E11"],
-                "not_performed": ["E1 independent cohort", "E9 physical ARM", "E12 prospective study"]}
+    digest = hashlib.sha256(
+        json.dumps(
+            {key: sha256(value) for key, value in sorted(files.items())}, sort_keys=True
+        ).encode()
+    ).hexdigest()
+    overview = {
+        "ready": True,
+        "frozen_tasks": len(TASKS),
+        "controlled_training_models": len(make_matrix()),
+        "input_file_count": len(files),
+        "fingerprint_sha256": digest,
+        "billable_job_requested": args.submit,
+        "instance_type": args.instance_type,
+        "region": args.region,
+        "evaluation": ["E2", "E3", "E4", "E5", "E6", "E7", "E8", "E10", "E11"],
+        "not_performed": ["E1 independent cohort", "E9 physical ARM", "E12 prospective study"],
+    }
     print(json.dumps(overview, indent=2), flush=True)
     if not args.submit:
         print("DRY RUN. This command has not uploaded clinical records or launched AWS jobs.")
@@ -140,14 +160,16 @@ def main() -> None:
     import boto3
     from sagemaker.pytorch import PyTorch
     from sagemaker.session import Session
+
     session = boto3.Session(region_name=args.region)
     sm = session.client("sagemaker")
     s3 = session.client("s3")
     s3.head_bucket(Bucket=args.bucket)
     prefix = args.prefix.strip("/")
     # Prevent accidentally scheduling duplicate costly runs of the same frozen snapshot.
-    existing = sm.list_training_jobs(NameContains="nmpfn-eval-",
-                                     SortBy="CreationTime", SortOrder="Descending", MaxResults=100)
+    existing = sm.list_training_jobs(
+        NameContains="nmpfn-eval-", SortBy="CreationTime", SortOrder="Descending", MaxResults=100
+    )
     for job in existing.get("TrainingJobSummaries", []):
         if job["TrainingJobStatus"] in ("InProgress", "Stopping"):
             raise RuntimeError("An evaluation job is already active: " + job["TrainingJobName"])
@@ -163,10 +185,13 @@ def main() -> None:
         estimator = PyTorch(
             entry_point="scripts/experiments/evaluate_sagemaker.py",
             source_dir=str(source),
-            framework_version="2.5.1", py_version="py311",
+            framework_version="2.5.1",
+            py_version="py311",
             role=args.role_arn,
-            instance_type=args.instance_type, instance_count=1,
-            volume_size=150, max_run=172800,
+            instance_type=args.instance_type,
+            instance_count=1,
+            volume_size=150,
+            max_run=172800,
             checkpoint_s3_uri=f"s3://{args.bucket}/{prefix}/checkpoints/{digest}/",
             checkpoint_local_path="/opt/ml/checkpoints",
             output_path=f"s3://{args.bucket}/{prefix}/outputs/",
@@ -175,13 +200,19 @@ def main() -> None:
             disable_profiler=True,
         )
         import datetime as dt
+
         job_name = "nmpfn-eval-" + dt.datetime.now(dt.timezone.utc).strftime("%Y%m%d-%H%M%S")
-        estimator.fit({"research": f"s3://{args.bucket}/{key}"},
-                      wait=False, logs=False, job_name=job_name)
-        receipt = {"job_name": job_name, "region": args.region,
-                   "fingerprint_sha256": digest, "input_s3": f"s3://{args.bucket}/{key}",
-                   "checkpoint_s3_prefix": f"s3://{args.bucket}/{prefix}/checkpoints/{digest}/",
-                   "status": "submitted"}
+        estimator.fit(
+            {"research": f"s3://{args.bucket}/{key}"}, wait=False, logs=False, job_name=job_name
+        )
+        receipt = {
+            "job_name": job_name,
+            "region": args.region,
+            "fingerprint_sha256": digest,
+            "input_s3": f"s3://{args.bucket}/{key}",
+            "checkpoint_s3_prefix": f"s3://{args.bucket}/{prefix}/checkpoints/{digest}/",
+            "status": "submitted",
+        }
         write_json(REPO / "artifacts/results/e1_e12/aws_full_evaluation_job.json", receipt)
         print("SUBMITTED BILLABLE AWS FULL EVALUATION", job_name, flush=True)
         print("SageMaker runs independently of this Mac after successful submission.", flush=True)

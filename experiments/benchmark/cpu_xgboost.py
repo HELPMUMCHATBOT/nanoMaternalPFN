@@ -6,6 +6,7 @@ distribution. Only E4's XGBoost child process prepends this overlay on
 PYTHONPATH. The CPU library must be built without CUDA. A CPU-only device
 parameter alone is NOT sufficient on the observed SageMaker image.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -69,14 +70,30 @@ def prepare_cpu_overlay(overlay: Path, *, expected_version: str | None = None) -
     if overlay.exists() and any(overlay.iterdir()):
         raise RuntimeError(f"Refusing to overwrite existing E4 package overlay: {overlay}")
     overlay.mkdir(parents=True, exist_ok=True)
-    cmd = [sys.executable, "-m", "pip", "install", "--disable-pip-version-check",
-           "--no-deps", "--no-cache-dir", "--only-binary=:all:",
-           "--target", str(overlay), f"xgboost-cpu=={version}"]
+    cmd = [
+        sys.executable,
+        "-m",
+        "pip",
+        "install",
+        "--disable-pip-version-check",
+        "--no-deps",
+        "--no-cache-dir",
+        "--only-binary=:all:",
+        "--target",
+        str(overlay),
+        f"xgboost-cpu=={version}",
+    ]
     print("INSTALL OFFICIAL CPU-ONLY XGBOOST (ISOLATED)", version, flush=True)
     subprocess.run(cmd, check=True)
     env = cpu_overlay_env(os.environ, overlay)
-    proc = subprocess.run([sys.executable, "-c", PROBE_CODE],
-                          check=True, text=True, capture_output=True, env=env, timeout=120)
+    proc = subprocess.run(
+        [sys.executable, "-c", PROBE_CODE],
+        check=True,
+        text=True,
+        capture_output=True,
+        env=env,
+        timeout=120,
+    )
     verified = json.loads(proc.stdout.strip().splitlines()[-1])
     if verified["version"] != version:
         raise RuntimeError("GPU-vs-CPU XGBoost version mismatch")

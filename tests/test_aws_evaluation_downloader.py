@@ -2,6 +2,7 @@
 
 No clinical data and no AWS credentials are required.
 """
+
 import io
 import json
 import tarfile
@@ -9,7 +10,10 @@ import tarfile
 import pytest
 
 from scripts.experiments.download_aws_full_evaluation import (
-    extract_evaluation_archive, verify_measured_results, publish_verified_extraction, REQUIRED
+    REQUIRED,
+    extract_evaluation_archive,
+    publish_verified_extraction,
+    verify_measured_results,
 )
 
 
@@ -38,19 +42,37 @@ def archive_fixture(path, entries):
 
 def test_root_and_normal_directory_members_are_accepted(tmp_path):
     archive = tmp_path / "model.tar.gz"
-    archive_fixture(archive, [
-        (".", "dir", None),
-        ("E2", "dir", None),
-        ("E2/conditions", "dir", None),
-        ("E2/conditions/summary.json", "file", b'{"verified":true}'),
-        ("VERIFIED_EVIDENCE_SUMMARY.json", "file",
-         json.dumps({"observed_evidence_status": {
-             p: {"status": "measured_verified"} for p in REQUIRED
-         }}).encode()),
-        ("AWS_EVALUATION_PROVENANCE.json", "file",
-         json.dumps({"completed": True, "input_fingerprint_sha256": "fixture-hash",
-                     "verified_experiments": list(REQUIRED)}).encode())
-    ])
+    archive_fixture(
+        archive,
+        [
+            (".", "dir", None),
+            ("E2", "dir", None),
+            ("E2/conditions", "dir", None),
+            ("E2/conditions/summary.json", "file", b'{"verified":true}'),
+            (
+                "VERIFIED_EVIDENCE_SUMMARY.json",
+                "file",
+                json.dumps(
+                    {
+                        "observed_evidence_status": {
+                            p: {"status": "measured_verified"} for p in REQUIRED
+                        }
+                    }
+                ).encode(),
+            ),
+            (
+                "AWS_EVALUATION_PROVENANCE.json",
+                "file",
+                json.dumps(
+                    {
+                        "completed": True,
+                        "input_fingerprint_sha256": "fixture-hash",
+                        "verified_experiments": list(REQUIRED),
+                    }
+                ).encode(),
+            ),
+        ],
+    )
     staging = tmp_path / "staging"
     stats = extract_evaluation_archive(archive, staging)
     assert (staging / "E2/conditions/summary.json").read_bytes() == b'{"verified":true}'
@@ -59,15 +81,18 @@ def test_root_and_normal_directory_members_are_accepted(tmp_path):
     assert verify_measured_results(staging, "fixture-hash")["completed"] is True
 
 
-@pytest.mark.parametrize("name,kind", [
-    ("../escape", "file"),
-    ("/absolute.txt", "file"),
-    ("E2/../../escape", "file"),
-    ("E2//doubled.txt", "file"),
-    ("E2/./dotted.txt", "file"),
-    ("E2/badlink", "symlink"),
-    ("E2/badlink", "hardlink"),
-])
+@pytest.mark.parametrize(
+    "name,kind",
+    [
+        ("../escape", "file"),
+        ("/absolute.txt", "file"),
+        ("E2/../../escape", "file"),
+        ("E2//doubled.txt", "file"),
+        ("E2/./dotted.txt", "file"),
+        ("E2/badlink", "symlink"),
+        ("E2/badlink", "hardlink"),
+    ],
+)
 def test_unsafe_entries_rejected(tmp_path, name, kind):
     archive = tmp_path / "bad.tar.gz"
     archive_fixture(archive, [(name, kind, b"bad")])
@@ -78,10 +103,9 @@ def test_unsafe_entries_rejected(tmp_path, name, kind):
 
 def test_duplicate_file_rejected(tmp_path):
     archive = tmp_path / "duplicate.tar.gz"
-    archive_fixture(archive, [
-        ("E2/out.json", "file", b"first"),
-        ("E2/out.json", "file", b"replacement")
-    ])
+    archive_fixture(
+        archive, [("E2/out.json", "file", b"first"), ("E2/out.json", "file", b"replacement")]
+    )
     with pytest.raises(RuntimeError, match="Duplicate"):
         extract_evaluation_archive(archive, tmp_path / "result")
 
@@ -101,11 +125,17 @@ def test_incomplete_verification_rejected(tmp_path):
     staging = tmp_path / "staging"
     staging.mkdir()
     (staging / "VERIFIED_EVIDENCE_SUMMARY.json").write_text(
-        json.dumps({"observed_evidence_status": {
-            "E2": {"status": "measured_verified"}}}))
+        json.dumps({"observed_evidence_status": {"E2": {"status": "measured_verified"}}})
+    )
     (staging / "AWS_EVALUATION_PROVENANCE.json").write_text(
-        json.dumps({"completed": True, "input_fingerprint_sha256": "fixture-hash",
-                    "verified_experiments": list(REQUIRED)}))
+        json.dumps(
+            {
+                "completed": True,
+                "input_fingerprint_sha256": "fixture-hash",
+                "verified_experiments": list(REQUIRED),
+            }
+        )
+    )
     with pytest.raises(RuntimeError, match="does not verify retrospective phases"):
         verify_measured_results(staging, "fixture-hash")
 
@@ -114,15 +144,21 @@ def test_different_fingerprint_rejected(tmp_path):
     staging = tmp_path / "staging"
     staging.mkdir()
     (staging / "VERIFIED_EVIDENCE_SUMMARY.json").write_text(
-        json.dumps({"observed_evidence_status": {
-            p: {"status": "measured_verified"} for p in REQUIRED
-        }}))
+        json.dumps(
+            {"observed_evidence_status": {p: {"status": "measured_verified"} for p in REQUIRED}}
+        )
+    )
     (staging / "AWS_EVALUATION_PROVENANCE.json").write_text(
-        json.dumps({"completed": True, "input_fingerprint_sha256": "wrong",
-                    "verified_experiments": list(REQUIRED)}))
+        json.dumps(
+            {
+                "completed": True,
+                "input_fingerprint_sha256": "wrong",
+                "verified_experiments": list(REQUIRED),
+            }
+        )
+    )
     with pytest.raises(RuntimeError, match="fingerprint"):
         verify_measured_results(staging, "expected")
-
 
 
 def test_nonempty_partial_requires_explicit_recovery(tmp_path):

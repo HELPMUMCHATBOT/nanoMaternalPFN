@@ -5,6 +5,7 @@ Compares actual local tensors and metadata with both the verified original
 SageMaker training artifact and the distinct attempt-3 evaluation checkpoint.
 It does not overwrite any file, alter AWS resources or download clinical data.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -13,14 +14,17 @@ import hashlib
 import json
 from pathlib import Path
 
-from .audit_e2_reference_weights import (
-    MODEL, DEFAULT_PREFIX, remote_bytes, audit_versions
+from .audit_e2_reference_weights import DEFAULT_PREFIX, MODEL, audit_versions, remote_bytes
+from .checkpoint_integrity import (
+    CheckpointIntegrityError,
+    validate_case_checkpoint,
 )
 from .restore_e2_training_origin import (
-    REPO, REL_MODEL, ORIGINAL_SHA, STALE_SHA, source_from_training_job,
-)
-from .checkpoint_integrity import (
-    CheckpointIntegrityError, validate_case_checkpoint,
+    ORIGINAL_SHA,
+    REL_MODEL,
+    REPO,
+    STALE_SHA,
+    source_from_training_job,
 )
 from .training_matrix import make_matrix
 
@@ -41,8 +45,9 @@ def audit_local_bytes(local: bytes, original: bytes, attempt3: bytes) -> dict:
         "local_changed_tensors_vs_attempt3": third_comparison["different_tensor_count"],
         "local_selected_best_step": original_comparison["after_best_step"],
         "local_synthetic_validation_loss": original_comparison["after_validation_loss"],
-        "local_changed_checkpoint_metadata_vs_original":
-            original_comparison["different_checkpoint_metadata_keys"],
+        "local_changed_checkpoint_metadata_vs_original": original_comparison[
+            "different_checkpoint_metadata_keys"
+        ],
     }
     return report
 
@@ -56,7 +61,10 @@ def inspect_local(local_file: Path, original: bytes, attempt3: bytes) -> dict:
     local = local_file.read_bytes()
     after_stat = local_file.stat()
     if (before_stat.st_mtime_ns, before_stat.st_size, before_stat.st_ino) != (
-         after_stat.st_mtime_ns, after_stat.st_size, after_stat.st_ino):
+        after_stat.st_mtime_ns,
+        after_stat.st_size,
+        after_stat.st_ino,
+    ):
         raise RuntimeError("Local E2 model changed during read; stop other writers and retry")
     report = audit_local_bytes(local, original, attempt3)
     report["local_size_bytes"] = len(local)
@@ -80,6 +88,7 @@ def main() -> None:
     p.add_argument("--region", default="us-east-1")
     args = p.parse_args()
     import boto3
+
     original, origin_report = source_from_training_job(
         region=args.region, job_name="nmpfn-e2-reference-20261115-023418"
     )

@@ -1,17 +1,22 @@
 """Offline tests for the immutable AWS input-inventory comparison."""
+
 import hashlib
 import io
 import json
 import tarfile
 
 from scripts.experiments.compare_aws_eval_inputs import (
-    _verify_manifest, classify, compare_maps, fetch_hash_map,
+    _verify_manifest,
+    compare_maps,
+    fetch_hash_map,
 )
 
 
 def test_compare_maps_reports_weights_not_frozen_clinical_changes():
-    before = {"artifacts/manifests/a.npz": "aaa",
-              "checkpoint_training/E2_reference/CONFIG.json": "bbb"}
+    before = {
+        "artifacts/manifests/a.npz": "aaa",
+        "checkpoint_training/E2_reference/CONFIG.json": "bbb",
+    }
     after = dict(before)
     after["checkpoint_training/E2_reference/CONFIG.json"] = "ccc"
     result = compare_maps(before, after)
@@ -31,8 +36,10 @@ def test_compare_maps_identifies_frozen_dataset_change():
 def test_manifest_hash_validation():
     hashes = {"artifacts/manifests/a.json": "badcafe"}
     fingerprint = hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest()
-    assert _verify_manifest({"file_sha256": hashes, "fingerprint_sha256": fingerprint},
-                            fingerprint) == hashes
+    assert (
+        _verify_manifest({"file_sha256": hashes, "fingerprint_sha256": fingerprint}, fingerprint)
+        == hashes
+    )
 
 
 def test_read_first_s3_tar_member_without_private_data():
@@ -52,4 +59,5 @@ def test_read_first_s3_tar_member_without_private_data():
     class FakeS3:
         def get_object(self, **kwargs):
             return {"Body": io.BytesIO(data)}
+
     assert fetch_hash_map(FakeS3(), "unused-test-bucket", fingerprint) == hashes

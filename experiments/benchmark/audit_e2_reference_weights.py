@@ -9,6 +9,7 @@ different .pt SHA256 values imply different learned weights.
 No patients, manifests, predictions, or clinical source tables are retrieved.
 Only aggregated tensor-comparison diagnostics are printed, never weight arrays.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -43,8 +44,10 @@ def remote_bytes(s3, bucket: str, prefix: str, fingerprint: str, name: str) -> b
 
 
 def audit_versions(
-    before_model: bytes, after_model: bytes,
-    before_expected: str | None = None, after_expected: str | None = None,
+    before_model: bytes,
+    after_model: bytes,
+    before_expected: str | None = None,
+    after_expected: str | None = None,
 ) -> dict:
     import torch
 
@@ -74,7 +77,8 @@ def audit_versions(
     # These checkpoint metadata fields are JSON-compatible in the controlled
     # training writer. Comparing canonical JSON avoids tensor values in output.
     changed_meta = [
-        k for k in sorted(set(old_meta) | set(new_meta))
+        k
+        for k in sorted(set(old_meta) | set(new_meta))
         if json.dumps(old_meta.get(k), sort_keys=True, default=str)
         != json.dumps(new_meta.get(k), sort_keys=True, default=str)
     ]
@@ -94,15 +98,22 @@ def audit_versions(
         "before_validation_loss": old_meta.get("validation_loss"),
         "after_validation_loss": new_meta.get("validation_loss"),
         "interpretation": (
-            "Identical learned tensor values; investigate metadata/serialization and retain original provenance"
-            if tensor_equal else
-            "Different trained tensors: separate model variants; do not mix previous predictions with new weights"
+            (
+                "Identical learned tensor values; investigate "
+                "metadata/serialization and retain original provenance"
+            )
+            if tensor_equal
+            else (
+                "Different trained tensors: separate model variants; "
+                "do not mix previous predictions with new weights"
+            )
         ),
     }
 
 
-def run_audit(s3, bucket: str, before: str, after: str, prefix: str, before_sha: str,
-              after_sha: str) -> dict:
+def run_audit(
+    s3, bucket: str, before: str, after: str, prefix: str, before_sha: str, after_sha: str
+) -> dict:
     old = remote_bytes(s3, bucket, prefix, before, MODEL)
     new = remote_bytes(s3, bucket, prefix, after, MODEL)
     outcome = audit_versions(old, new, before_sha, after_sha)
@@ -127,13 +138,19 @@ def main() -> None:
     p.add_argument("--after-sha", required=True)
     p.add_argument("--region", default="us-east-1")
     p.add_argument("--prefix", default=DEFAULT_PREFIX)
-    p.add_argument("--output", type=Path, default=None,
-                   help="Optional local JSON report path; no model bytes are saved")
+    p.add_argument(
+        "--output",
+        type=Path,
+        default=None,
+        help="Optional local JSON report path; no model bytes are saved",
+    )
     args = p.parse_args()
     import boto3
+
     s3 = boto3.Session(region_name=args.region).client("s3")
-    result = run_audit(s3, args.bucket, args.before, args.after, args.prefix,
-                       args.before_sha, args.after_sha)
+    result = run_audit(
+        s3, args.bucket, args.before, args.after, args.prefix, args.before_sha, args.after_sha
+    )
     print(json.dumps(result, indent=2))
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)

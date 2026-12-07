@@ -1,11 +1,12 @@
 """Properties of class symmetrization, optional calibration and CPU batching."""
+
 from dataclasses import asdict
 
 import numpy as np
 import pytest
 import torch
 
-from nanomaternalpfn.model import NanoMaternalPFN, ModelConfig
+from nanomaternalpfn.model import ModelConfig, NanoMaternalPFN
 from nanomaternalpfn.symmetrized_classifier import (
     SymmetrizedNanoMaternalPFNClassifier,
     context_prior_adjustment,
@@ -14,9 +15,7 @@ from nanomaternalpfn.symmetrized_classifier import (
 
 @pytest.mark.parametrize("n_classes", [2, 3])
 @pytest.mark.parametrize("n_features", [4, 7])
-def test_complete_class_symmetry_with_fixed_feature_permutations(
-    tmp_path, n_classes, n_features
-):
+def test_complete_class_symmetry_with_fixed_feature_permutations(tmp_path, n_classes, n_features):
     torch.set_num_threads(1)
     cfg = ModelConfig(d_model=24, n_heads=4, n_layers=2, mlp_hidden=48)
     torch.manual_seed(15)
@@ -48,9 +47,7 @@ def test_complete_class_symmetry_with_fixed_feature_permutations(
 
 def test_context_prior_adjustment_is_explicitly_opt_in():
     p = np.array([[0.8, 0.2], [0.3, 0.7]], dtype=np.float64)
-    np.testing.assert_array_equal(
-        context_prior_adjustment(p, [0, 1], alpha=0), p
-    )
+    np.testing.assert_array_equal(context_prior_adjustment(p, [0, 1], alpha=0), p)
     adjusted = context_prior_adjustment(p, [0, 1], alpha=0.5)
     assert np.isfinite(adjusted).all()
     np.testing.assert_allclose(adjusted.sum(axis=1), 1.0, atol=1e-12)

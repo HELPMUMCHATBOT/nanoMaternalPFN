@@ -4,6 +4,7 @@ These tasks are newly generated synthetic tables with a seed distinct from the
 training replay. The same validation task draws are used at every evaluation
 checkpoint. This is NOT clinical validation or a real-data test set.
 """
+
 from __future__ import annotations
 
 import numpy as np
@@ -13,8 +14,15 @@ from torch.nn import functional as F
 
 @torch.no_grad()
 def evaluate_replay(
-    model, replay, *, contexts, device="cpu", batch_size=8,
-    batches_per_context=4, query_rows=8, draw_seed=20271008,
+    model,
+    replay,
+    *,
+    contexts,
+    device="cpu",
+    batch_size=8,
+    batches_per_context=4,
+    query_rows=8,
+    draw_seed=20271008,
 ):
     """Return context-stratified cross entropy on fixed held-out task draws.
 
@@ -34,7 +42,9 @@ def evaluate_replay(
             losses = []
             for _ in range(batches_per_context):
                 x, y, n_ctx, n_classes = replay.sample_batch(
-                    rng, batch_size=batch_size, context_budgets=(context,),
+                    rng,
+                    batch_size=batch_size,
+                    context_budgets=(context,),
                     query_rows=query_rows,
                 )
                 if n_ctx != context:

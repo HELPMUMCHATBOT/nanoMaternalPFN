@@ -18,13 +18,13 @@ evaluation fingerprint. On failure, the backed-up model is restored.
 
 No AWS files, private clinical datasets, or model training jobs are altered.
 """
+
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
 import os
-import shutil
 import tarfile
 import tempfile
 from pathlib import Path
@@ -58,8 +58,7 @@ def digest_file(path: Path) -> str:
 def atomic_write_bytes(destination: Path, content: bytes) -> None:
     """Replace a single model file atomically on the same filesystem."""
     destination.parent.mkdir(parents=True, exist_ok=True)
-    fd, name = tempfile.mkstemp(prefix=".e2-restore-", suffix=".tmp",
-                               dir=str(destination.parent))
+    fd, name = tempfile.mkstemp(prefix=".e2-restore-", suffix=".tmp", dir=str(destination.parent))
     try:
         with os.fdopen(fd, "wb") as fp:
             fp.write(content)
@@ -72,8 +71,12 @@ def atomic_write_bytes(destination: Path, content: bytes) -> None:
 
 
 def restore_local(
-    target: Path, backup_dir: Path, original: bytes, *,
-    apply: bool = False, expected_original: str = ORIGINAL_SHA,
+    target: Path,
+    backup_dir: Path,
+    original: bytes,
+    *,
+    apply: bool = False,
+    expected_original: str = ORIGINAL_SHA,
     expected_stale: str = STALE_SHA,
 ) -> dict:
     """Explicit, non-destructive replacement of one known stale model file.
@@ -92,19 +95,25 @@ def restore_local(
     local_bytes = target.read_bytes()
     after = target.stat()
     if (before.st_mtime_ns, before.st_size, before.st_ino) != (
-            after.st_mtime_ns, after.st_size, after.st_ino):
+        after.st_mtime_ns,
+        after.st_size,
+        after.st_ino,
+    ):
         raise RuntimeError("Local E2 model changed during read; stop writers and retry")
     local_sha = digest_bytes(local_bytes)
     if local_sha == original_sha:
         return {"status": "already_authentic", "local_sha256": local_sha}
-    if (len(expected_stale) != 64 or
-            any(c not in "0123456789abcdef" for c in expected_stale)):
+    if len(expected_stale) != 64 or any(c not in "0123456789abcdef" for c in expected_stale):
         raise RuntimeError("Expected local checkpoint SHA must be 64 lowercase hex characters")
     if local_sha != expected_stale:
         raise RuntimeError(f"Unexpected local E2 reference SHA256: {local_sha}; refusing overwrite")
     backup = backup_dir / f"best.inference.{local_sha}.pt"
-    result = {"status": "would_restore", "local_sha256": local_sha,
-              "authentic_sha256": original_sha, "backup_path": str(backup)}
+    result = {
+        "status": "would_restore",
+        "local_sha256": local_sha,
+        "authentic_sha256": original_sha,
+        "backup_path": str(backup),
+    }
     if not apply:
         return result
     backup_dir.mkdir(parents=True, exist_ok=True)
@@ -120,7 +129,9 @@ def restore_local(
     # Best-effort concurrency check: stop any process syncing or writing
     # checkpoints before invoking this command.
     if target.is_symlink() or digest_file(target) != local_sha:
-        raise RuntimeError("Local E2 checkpoint changed since snapshot; backup preserved; refusing overwrite")
+        raise RuntimeError(
+            "Local E2 checkpoint changed since snapshot; backup preserved; refusing overwrite"
+        )
     atomic_write_bytes(target, original)
     if digest_file(target) != original_sha:
         atomic_write_bytes(target, backup.read_bytes())
@@ -131,6 +142,7 @@ def restore_local(
 
 def source_from_training_job(*, region: str, job_name: str) -> tuple[bytes, dict]:
     import boto3
+
     session = boto3.Session(region_name=region)
     sm = session.client("sagemaker")
     job = sm.describe_training_job(TrainingJobName=job_name)
@@ -146,7 +158,9 @@ def source_from_training_job(*, region: str, job_name: str) -> tuple[bytes, dict
         if not original_report["checkpoint_integrity"]["valid"]:
             raise RuntimeError("Authoritative training artifact failed checkpoint integrity")
         if original_report["original_training_model_sha256"] != ORIGINAL_SHA:
-            raise RuntimeError("Original SageMaker training job does not contain expected E2 checkpoint")
+            raise RuntimeError(
+                "Original SageMaker training job does not contain expected E2 checkpoint"
+            )
         with tarfile.open(tarball, "r:gz") as archive:
             member = archive.getmember("E2_reference/best.inference.pt")
             if not member.isfile() or member.size > 20_000_000:
@@ -157,23 +171,29 @@ def source_from_training_job(*, region: str, job_name: str) -> tuple[bytes, dict
             model = source.read()
         if digest_bytes(model) != ORIGINAL_SHA:
             raise RuntimeError("Original training archive contents changed between reads")
-        return model, {"origin_job": job_name,
-                       "origin_artifact": job["ModelArtifacts"]["S3ModelArtifacts"],
-                       **original_report}
+        return model, {
+            "origin_job": job_name,
+            "origin_artifact": job["ModelArtifacts"]["S3ModelArtifacts"],
+            **original_report,
+        }
 
 
 def input_fingerprint(repo: Path) -> tuple[str, int]:
     files = verified_inputs(repo)
     checksums = {key: digest_file(path) for key, path in sorted(files.items())}
-    return (hashlib.sha256(json.dumps(checksums, sort_keys=True).encode()).hexdigest(),
-            len(files))
+    return (hashlib.sha256(json.dumps(checksums, sort_keys=True).encode()).hexdigest(), len(files))
 
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--apply", action="store_true", help="Explicitly restore one backed-up E2 model")
-    p.add_argument("--expected-local-sha", default=STALE_SHA,
-                   help="Exact SHA256 from read-only audit of local checkpoint; refuses any other local version")
+    p.add_argument(
+        "--expected-local-sha",
+        default=STALE_SHA,
+        help=(
+            "Exact SHA256 from read-only audit of local checkpoint; refuses any other local version"
+        ),
+    )
     p.add_argument("--job-name", default=DEFAULT_JOB)
     p.add_argument("--region", default="us-east-1")
     args = p.parse_args()
@@ -184,11 +204,15 @@ def main() -> None:
     model, source = source_from_training_job(region=args.region, job_name=args.job_name)
     # Both CONFIG.json and COMPLETE.json stay unchanged, which is correct:
     # the authoritative model matches their completed synthetic training run.
-    result = restore_local(target, backup_dir, model, apply=args.apply,
-                           expected_stale=args.expected_local_sha)
+    result = restore_local(
+        target, backup_dir, model, apply=args.apply, expected_stale=args.expected_local_sha
+    )
     if not args.apply and result["status"] == "would_restore":
         print(json.dumps({"mode": "DRY_RUN", **result, "origin_job": DEFAULT_JOB}, indent=2))
-        print("To restore after review: repeat with --apply and the same --expected-local-sha; no data was changed.")
+        print(
+            "To restore after review: repeat with --apply and "
+            "the same --expected-local-sha; no data was changed."
+        )
         return
     try:
         complete_matrix = validate_full_matrix(REPO / REL_TRAINING)
@@ -199,18 +223,22 @@ def main() -> None:
         if result["status"] == "restored_pending_full_matrix_audit":
             backup = Path(result["backup_path"])
             atomic_write_bytes(target, backup.read_bytes())
-            print("RESTORATION ROLLED BACK: full-matrix integrity or frozen-input fingerprint failed",
-                  flush=True)
+            print(
+                "RESTORATION ROLLED BACK: full-matrix integrity or frozen-input fingerprint failed",
+                flush=True,
+            )
         raise
-    result.update({
-        "status": "authentic_and_fingerprint_verified",
-        "origin_job": DEFAULT_JOB,
-        "original_training_sha256": source["original_training_model_sha256"],
-        "all_controlled_models_verified": len(complete_matrix),
-        "staged_file_count": nfiles,
-        "input_fingerprint_sha256": fingerprint,
-        "local_only": True,
-    })
+    result.update(
+        {
+            "status": "authentic_and_fingerprint_verified",
+            "origin_job": DEFAULT_JOB,
+            "original_training_sha256": source["original_training_model_sha256"],
+            "all_controlled_models_verified": len(complete_matrix),
+            "staged_file_count": nfiles,
+            "input_fingerprint_sha256": fingerprint,
+            "local_only": True,
+        }
+    )
     print(json.dumps(result, indent=2))
     print("E2 reference checkpoint is authentic; no SageMaker job was submitted.", flush=True)
 

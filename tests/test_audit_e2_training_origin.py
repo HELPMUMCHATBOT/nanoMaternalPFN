@@ -1,13 +1,12 @@
 """Test original SageMaker model archive provenance check without AWS access."""
+
 import io
 import json
 import tarfile
 
 import pytest
 
-from scripts.experiments.audit_e2_training_origin import (
-    check_archive, OLD_SHA, NEW_SHA
-)
+from scripts.experiments.audit_e2_training_origin import NEW_SHA, OLD_SHA, check_archive
 from scripts.experiments.training_matrix import make_matrix
 
 
@@ -29,14 +28,14 @@ def test_original_training_archive_reports_cryptographic_comparison(tmp_path):
     done = {
         "steps_completed": 5000,
         "best_synthetic_validation_step": 3750,
-        "best_synthetic_validation_loss": .5831276106182486,
+        "best_synthetic_validation_loss": 0.5831276106182486,
     }
     model = {
         "state_dict": {"weight": torch.tensor([1.0])},
         "variant": "controlled_experiment_v2",
         "factor_spec": cfg,
         "step": 3750,
-        "validation_loss": .5831276106182486,
+        "validation_loss": 0.5831276106182486,
         "full_budget_completed": True,
         "total_training_steps": 5000,
     }

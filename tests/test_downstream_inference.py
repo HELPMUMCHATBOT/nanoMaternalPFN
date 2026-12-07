@@ -1,13 +1,15 @@
 """Smoke tests for chunked frozen-PFN inference and real-split metrics."""
+
 import csv
-import numpy as np
-import torch
 from dataclasses import asdict
 
+import numpy as np
+import torch
+
 from nanomaternalpfn.classifier import NanoMaternalPFNClassifier
-from nanomaternalpfn.model import NanoMaternalPFN, ModelConfig
 from nanomaternalpfn.data.freeze_splits import freeze
 from nanomaternalpfn.evaluation.transfer_curves import evaluate
+from nanomaternalpfn.model import ModelConfig, NanoMaternalPFN
 
 
 def test_chunked_and_unchunked_inference_equivalent(tmp_path):
@@ -44,8 +46,15 @@ def test_real_split_evaluation_writes_metrics(tmp_path):
     frozen = tmp_path / "real.json"
     freeze(X, y, frozen, budgets=(16, 32), n_seeds=2)
     out = tmp_path / "scores.csv"
-    rows = evaluate(frozen, checkpoint=ckpt, methods=("pfn", "logistic"),
-                    output=out, max_draws=1, contexts=(16,), query_batch_size=4)
+    rows = evaluate(
+        frozen,
+        checkpoint=ckpt,
+        methods=("pfn", "logistic"),
+        output=out,
+        max_draws=1,
+        contexts=(16,),
+        query_batch_size=4,
+    )
     assert len(rows) == 2
     assert all(x["context"] == 16 for x in rows)
     assert all(0 <= x["brier"] <= 2 for x in rows)

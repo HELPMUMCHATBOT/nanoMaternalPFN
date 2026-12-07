@@ -12,6 +12,7 @@ Run:
 
 The source must be the completed, downloaded and verified 2026-11-16 AWS job.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -28,19 +29,40 @@ PREDICTION_PHASES = ("E2", "E3", "E5", "E6", "E7", "E8", "E11")
 METRICS = ("auroc", "accuracy", "brier", "ece15")
 TIMING = ("p50_ms", "p95_ms", "p99_ms", "n_repeats")
 PROFILE_FIELDS = (
-    "method", "dataset", "context", "query_rows", "features", "warmup",
-    "repeats", "device", "architecture", "cpu_count", "model_load_ms",
-    "context_fit_ms", "query_p50_ms", "query_p95_ms", "query_p99_ms",
-    "query_mean_ms", "initial_process_rss_mb",
-    "rss_after_context_fit_and_warmup_mb", "observed_rss_peak_mb",
-    "observed_rss_increment_mb", "checkpoint_total_mb",
+    "method",
+    "dataset",
+    "context",
+    "query_rows",
+    "features",
+    "warmup",
+    "repeats",
+    "device",
+    "architecture",
+    "cpu_count",
+    "model_load_ms",
+    "context_fit_ms",
+    "query_p50_ms",
+    "query_p95_ms",
+    "query_p99_ms",
+    "query_mean_ms",
+    "initial_process_rss_mb",
+    "rss_after_context_fit_and_warmup_mb",
+    "observed_rss_peak_mb",
+    "observed_rss_increment_mb",
+    "checkpoint_total_mb",
     "mobile_device_validated",
 )
 E5_FIELDS = (
-    "n_patients", "n_events", "observed_paired_auroc_difference",
-    "patient_bootstrap_ci", "bootstrap_valid_replicates",
-    "calibration_slope_model_a", "calibration_intercept_model_a",
-    "brier_model_a", "brier_model_b", "scope",
+    "n_patients",
+    "n_events",
+    "observed_paired_auroc_difference",
+    "patient_bootstrap_ci",
+    "bootstrap_valid_replicates",
+    "calibration_slope_model_a",
+    "calibration_intercept_model_a",
+    "brier_model_a",
+    "brier_model_b",
+    "scope",
 )
 REPO = Path(__file__).resolve().parents[2]
 DEFAULT_RECEIVED = REPO / "artifacts/results/e1_e12/aws_evaluation_received"
@@ -85,11 +107,13 @@ def require_verified(received: Path) -> tuple[Path, dict, dict]:
     receipt = get_json(received / "RECEIPT.json")
     summary = get_json(root / "VERIFIED_EVIDENCE_SUMMARY.json")
     provenance = get_json(root / "AWS_EVALUATION_PROVENANCE.json")
-    if (receipt.get("sagemaker_job") != JOB or
-            receipt.get("training_job_status") != "Completed" or
-            receipt.get("input_fingerprint_sha256") != FINGERPRINT or
-            provenance.get("input_fingerprint_sha256") != FINGERPRINT or
-            not provenance.get("completed")):
+    if (
+        receipt.get("sagemaker_job") != JOB
+        or receipt.get("training_job_status") != "Completed"
+        or receipt.get("input_fingerprint_sha256") != FINGERPRINT
+        or provenance.get("input_fingerprint_sha256") != FINGERPRINT
+        or not provenance.get("completed")
+    ):
         raise ValueError("Downloaded AWS artifact does not match the completed frozen campaign")
     statuses = summary.get("observed_evidence_status", {})
     if any(statuses.get(p, {}).get("status") != "measured_verified" for p in PHASES):
@@ -115,14 +139,25 @@ def assemble_review(received: Path) -> tuple[dict[str, bytes], dict]:
         for row in raw:
             if row.get("experiment") != phase:
                 raise ValueError(f"Unexpected experiment in {phase} journal")
-            cleaned.append({
-                **object_subset(row, (
-                    "experiment", "dataset", "source_cohort", "method",
-                    "context", "draw_seed", "condition", "n_test",
-                    "n_context_used",
-                )),
-                "metrics": object_subset(row.get("metrics", {}), METRICS),
-            })
+            cleaned.append(
+                {
+                    **object_subset(
+                        row,
+                        (
+                            "experiment",
+                            "dataset",
+                            "source_cohort",
+                            "method",
+                            "context",
+                            "draw_seed",
+                            "condition",
+                            "n_test",
+                            "n_context_used",
+                        ),
+                    ),
+                    "metrics": object_subset(row.get("metrics", {}), METRICS),
+                }
+            )
         expected = statuses[phase]["n_draw_conditions"]
         if len(cleaned) != expected:
             raise ValueError(f"{phase}: expected {expected} measured draws, found {len(cleaned)}")
@@ -138,25 +173,38 @@ def assemble_review(received: Path) -> tuple[dict[str, bytes], dict]:
             e4.append(object_subset(row, PROFILE_FIELDS))
     profile_count = len(list((root / "E4").glob("*_c*/matched_cpu.json")))
     if profile_count != statuses["E4"]["profiles"]:
-        raise ValueError(f"E4: expected {statuses['E4']['profiles']} CPU profiles, got {profile_count}")
+        raise ValueError(
+            f"E4: expected {statuses['E4']['profiles']} CPU profiles, got {profile_count}"
+        )
     store("metrics/E4_matched_cpu_profiles.json", e4)
     counts["E4_profiles"] = profile_count
     counts["E4_method_profiles"] = len(e4)
 
     e10 = []
     for row in jsonlines(root / "E10" / "real_quantized_draws.jsonl"):
-        e10.append({
-            **object_subset(row, (
-                "dataset", "context", "seed", "n_real_patients", "n_context",
-                "fp32_graph_size_mb", "int8_graph_size_mb",
-                "max_abs_probability_difference", "actual_heldout_real_source",
-                "android_energy_measured",
-            )),
-            "fp32": object_subset(row.get("fp32", {}), METRICS),
-            "int8": object_subset(row.get("int8", {}), METRICS),
-            "fp32_timing": object_subset(row.get("fp32_timing", {}), TIMING),
-            "int8_timing": object_subset(row.get("int8_timing", {}), TIMING),
-        })
+        e10.append(
+            {
+                **object_subset(
+                    row,
+                    (
+                        "dataset",
+                        "context",
+                        "seed",
+                        "n_real_patients",
+                        "n_context",
+                        "fp32_graph_size_mb",
+                        "int8_graph_size_mb",
+                        "max_abs_probability_difference",
+                        "actual_heldout_real_source",
+                        "android_energy_measured",
+                    ),
+                ),
+                "fp32": object_subset(row.get("fp32", {}), METRICS),
+                "int8": object_subset(row.get("int8", {}), METRICS),
+                "fp32_timing": object_subset(row.get("fp32_timing", {}), TIMING),
+                "int8_timing": object_subset(row.get("int8_timing", {}), TIMING),
+            }
+        )
     if len(e10) != statuses["E10"]["draws"]:
         raise ValueError("E10: measured quantized draw count differs from evidence summary")
     store("metrics/E10_quantized_draws.json", e10)
@@ -167,23 +215,35 @@ def assemble_review(received: Path) -> tuple[dict[str, bytes], dict]:
     # raw probabilities, patient row IDs and local prediction paths.
     e5 = []
     for row in jsonlines(root / "E5" / "patient_analysis" / "real_patient_analysis.jsonl"):
-        e5.append({
-            **object_subset(row, ("task", "context", "seed", "model_a", "model_b")),
-            "patient_analysis": object_subset(row.get("patient_analysis", {}), E5_FIELDS),
-        })
+        e5.append(
+            {
+                **object_subset(row, ("task", "context", "seed", "model_a", "model_b")),
+                "patient_analysis": object_subset(row.get("patient_analysis", {}), E5_FIELDS),
+            }
+        )
     if not e5:
         raise ValueError("E5: no completed patient-comparison aggregates")
     store("metrics/E5_aggregate_paired_patient_comparisons.json", e5)
     counts["E5_patient_comparisons"] = len(e5)
 
-    store("audit/AWS_EVALUATION_RECEIPT.json", object_subset(receipt, (
-        "sagemaker_job", "training_job_status", "model_archive_sha256",
-        "input_fingerprint_sha256", "verified_phases",
-        "original_aws_execution_paths_preserved",
-    )))
-    store("audit/VERIFIED_EVIDENCE_SUMMARY.json",
-          {"observed_evidence_status": statuses,
-           "code_does_not_equal_experiment_completion": True})
+    store(
+        "audit/AWS_EVALUATION_RECEIPT.json",
+        object_subset(
+            receipt,
+            (
+                "sagemaker_job",
+                "training_job_status",
+                "model_archive_sha256",
+                "input_fingerprint_sha256",
+                "verified_phases",
+                "original_aws_execution_paths_preserved",
+            ),
+        ),
+    )
+    store(
+        "audit/VERIFIED_EVIDENCE_SUMMARY.json",
+        {"observed_evidence_status": statuses, "code_does_not_equal_experiment_completion": True},
+    )
     entries["README.txt"] = (
         "nanoMaternalPFN — verified AWS retrospective research review\n"
         "Source: original completed SageMaker job, frozen SHA256 campaign.\n"
@@ -202,7 +262,7 @@ def assemble_review(received: Path) -> tuple[dict[str, bytes], dict]:
         "Patient-level bootstrap results here are existing aggregated outputs;\n"
         "independent patient-level reanalysis requires restricted source files.\n"
         "Review organizational disclosure policies before sharing this ZIP.\n"
-    ).encode("utf-8")
+    ).encode()
     manifest = {
         "research_job": JOB,
         "research_input_fingerprint": FINGERPRINT,
@@ -225,17 +285,21 @@ def main() -> None:
         raise FileExistsError(f"Refusing to overwrite existing review bundle: {args.output}")
     entries, manifest = assemble_review(args.received)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(args.output, "x", compression=zipfile.ZIP_DEFLATED,
-                         compresslevel=8) as z:
+    with zipfile.ZipFile(args.output, "x", compression=zipfile.ZIP_DEFLATED, compresslevel=8) as z:
         for name, blob in sorted(entries.items()):
             z.writestr(name, blob)
-    print(json.dumps({
-        "review_bundle_path": str(args.output),
-        "review_bundle_sha256": hashlib.sha256(args.output.read_bytes()).hexdigest(),
-        "phase_counts": manifest["phase_counts"],
-        "entries": len(entries),
-        "private_patient_level_data_included": False,
-    }, indent=2))
+    print(
+        json.dumps(
+            {
+                "review_bundle_path": str(args.output),
+                "review_bundle_sha256": hashlib.sha256(args.output.read_bytes()).hexdigest(),
+                "phase_counts": manifest["phase_counts"],
+                "entries": len(entries),
+                "private_patient_level_data_included": False,
+            },
+            indent=2,
+        )
+    )
 
 
 if __name__ == "__main__":

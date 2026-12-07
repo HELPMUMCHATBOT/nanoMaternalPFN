@@ -1,4 +1,5 @@
 """Regression: isolated E4 CPU profiling must never initialize XGBoost CUDA."""
+
 import sys
 import types
 
@@ -9,17 +10,21 @@ from scripts.experiments.predictors import ClassSafeXGBoost
 
 def test_xgboost_explicit_cpu_in_isolated_profile(monkeypatch):
     captured = {}
+
     class StubXGBClassifier:
         def __init__(self, **kwargs):
             captured.update(kwargs)
+
         def fit(self, x, y):
             captured["encoded_labels"] = np.unique(y).tolist()
             return self
-    monkeypatch.setitem(sys.modules, "xgboost", types.SimpleNamespace(XGBClassifier=StubXGBClassifier))
+
+    monkeypatch.setitem(
+        sys.modules, "xgboost", types.SimpleNamespace(XGBClassifier=StubXGBClassifier)
+    )
     monkeypatch.setenv("NMPFN_EVAL_DEVICE", "cpu")
     model = ClassSafeXGBoost()
-    model.fit(np.arange(24, dtype=np.float32).reshape(6, 4),
-              np.array([2, 2, 5, 5, 2, 5]))
+    model.fit(np.arange(24, dtype=np.float32).reshape(6, 4), np.array([2, 2, 5, 5, 2, 5]))
     assert captured["tree_method"] == "hist"
     assert captured["device"] == "cpu"
     assert captured["encoded_labels"] == [0, 1]
@@ -28,24 +33,31 @@ def test_xgboost_explicit_cpu_in_isolated_profile(monkeypatch):
 
 def test_xgboost_selects_gpu_only_when_explicit(monkeypatch):
     captured = {}
+
     class StubXGBClassifier:
         def __init__(self, **kwargs):
             captured.update(kwargs)
+
         def fit(self, x, y):
             return self
-    monkeypatch.setitem(sys.modules, "xgboost", types.SimpleNamespace(XGBClassifier=StubXGBClassifier))
+
+    monkeypatch.setitem(
+        sys.modules, "xgboost", types.SimpleNamespace(XGBClassifier=StubXGBClassifier)
+    )
     monkeypatch.setenv("NMPFN_EVAL_DEVICE", "cuda")
-    ClassSafeXGBoost().fit(np.arange(24, dtype=np.float32).reshape(6, 4),
-                           np.array([0, 0, 1, 1, 0, 1]))
+    ClassSafeXGBoost().fit(
+        np.arange(24, dtype=np.float32).reshape(6, 4), np.array([0, 0, 1, 1, 0, 1])
+    )
     assert captured["device"] == "cuda"
 
 
 def test_real_xgboost_pipeline_in_gpu_hidden_subprocess():
     """Real CPU library test; synthetic labels here are software fixtures, not evidence."""
+    import importlib.util
     import os
     import subprocess
     import textwrap
-    import importlib.util
+
     import pytest
 
     if importlib.util.find_spec("xgboost") is None:
@@ -69,6 +81,9 @@ def test_real_xgboost_pipeline_in_gpu_hidden_subprocess():
     env["NMPFN_EVAL_DEVICE"] = "cpu"
     env["OMP_NUM_THREADS"] = "1"
     env["MKL_NUM_THREADS"] = "1"
-    proc = subprocess.run([sys.executable, "-c", snippet], env=env, text=True,
-                          capture_output=True, timeout=120)
-    assert proc.returncode == 0, "Real CPU XGBoost integration failed:\n" + proc.stdout + "\n" + proc.stderr
+    proc = subprocess.run(
+        [sys.executable, "-c", snippet], env=env, text=True, capture_output=True, timeout=120
+    )
+    assert proc.returncode == 0, (
+        "Real CPU XGBoost integration failed:\n" + proc.stdout + "\n" + proc.stderr
+    )

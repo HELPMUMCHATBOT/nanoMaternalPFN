@@ -7,6 +7,7 @@ mismatches BEFORE uploading inputs or incurring any SageMaker evaluation cost.
 
 Model-only data are loaded with weights_only=True. No clinical data is needed.
 """
+
 from __future__ import annotations
 
 import json
@@ -25,6 +26,7 @@ def validate_case_checkpoint(case: dict, folder: Path) -> dict:
     original completed training job artifact for a cryptographic origin check.
     """
     import torch
+
     folder = Path(folder)
     label = case["id"]
     try:
@@ -33,12 +35,16 @@ def validate_case_checkpoint(case: dict, folder: Path) -> dict:
         checkpoint_file = folder / "best.inference.pt"
         checkpoint = torch.load(checkpoint_file, map_location="cpu", weights_only=True)
     except (OSError, ValueError, RuntimeError, KeyError, TypeError) as exc:
-        raise CheckpointIntegrityError(f"{label}: missing or unreadable training evidence: {exc}") from exc
+        raise CheckpointIntegrityError(
+            f"{label}: missing or unreadable training evidence: {exc}"
+        ) from exc
 
     factors = case["factors"]
     for key, expected in factors.items():
         if cfg.get(key) != expected:
-            raise CheckpointIntegrityError(f"{label}: CONFIG.json disagrees with prescribed factor {key}")
+            raise CheckpointIntegrityError(
+                f"{label}: CONFIG.json disagrees with prescribed factor {key}"
+            )
     steps = factors["steps"]
     if done.get("steps_completed") != steps:
         raise CheckpointIntegrityError(f"{label}: COMPLETE.json does not confirm {steps} steps")
@@ -55,7 +61,9 @@ def validate_case_checkpoint(case: dict, folder: Path) -> dict:
             f"{label}: best checkpoint lacks the post-training full_budget_completed=True marker"
         )
     if checkpoint.get("total_training_steps") != steps:
-        raise CheckpointIntegrityError(f"{label}: best checkpoint does not attest {steps} training steps")
+        raise CheckpointIntegrityError(
+            f"{label}: best checkpoint does not attest {steps} training steps"
+        )
     if checkpoint.get("step") != done.get("best_synthetic_validation_step"):
         raise CheckpointIntegrityError(
             f"{label}: best checkpoint step {checkpoint.get('step')} disagrees with "
@@ -66,9 +74,11 @@ def validate_case_checkpoint(case: dict, folder: Path) -> dict:
         completed_loss = float(done["best_synthetic_validation_loss"])
     except (ValueError, TypeError, KeyError) as exc:
         raise CheckpointIntegrityError(f"{label}: missing synthetic validation loss") from exc
-    if (not math.isfinite(stored_loss)
-            or not math.isfinite(completed_loss)
-            or not math.isclose(stored_loss, completed_loss, rel_tol=1e-10, abs_tol=1e-12)):
+    if (
+        not math.isfinite(stored_loss)
+        or not math.isfinite(completed_loss)
+        or not math.isclose(stored_loss, completed_loss, rel_tol=1e-10, abs_tol=1e-12)
+    ):
         raise CheckpointIntegrityError(
             f"{label}: checkpoint validation loss {stored_loss} disagrees with "
             f"COMPLETE.json best loss {completed_loss}"
@@ -85,7 +95,7 @@ def validate_case_checkpoint(case: dict, folder: Path) -> dict:
 
 def validate_full_matrix(training_dir: Path) -> list[dict]:
     from .training_matrix import make_matrix
+
     return [
-        validate_case_checkpoint(case, Path(training_dir) / case["id"])
-        for case in make_matrix()
+        validate_case_checkpoint(case, Path(training_dir) / case["id"]) for case in make_matrix()
     ]

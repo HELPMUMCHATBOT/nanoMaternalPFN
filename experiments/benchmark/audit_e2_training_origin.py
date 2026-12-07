@@ -5,10 +5,11 @@ This reads a single completed SageMaker model artifact and compares its
 best.inference.pt to both evaluation-input versions. Default is audit-only:
 no research checkpoints or AWS objects are modified.
 """
+
 from __future__ import annotations
+
 import argparse
 import hashlib
-import io
 import json
 import tarfile
 import tempfile
@@ -38,8 +39,7 @@ def check_archive(tarball: Path) -> dict:
             for member in archive:
                 if member.name not in FILENAMES:
                     continue
-                if (not member.isfile() or member.size > 20_000_000
-                        or member.name in found):
+                if not member.isfile() or member.size > 20_000_000 or member.name in found:
                     raise ValueError("Unsafe or duplicate original training archive member")
                 fp = archive.extractfile(member)
                 if fp is None:
@@ -47,7 +47,9 @@ def check_archive(tarball: Path) -> dict:
                 (folder / Path(member.name).name).write_bytes(fp.read())
                 found.add(member.name)
         if found != FILENAMES:
-            raise ValueError("Original completed training job missing evidence: " + repr(FILENAMES-found))
+            raise ValueError(
+                "Original completed training job missing evidence: " + repr(FILENAMES - found)
+            )
         model_bytes = (folder / "best.inference.pt").read_bytes()
         sha = hashlib.sha256(model_bytes).hexdigest()
         case = next(c for c in make_matrix() if c["id"] == "E2_reference")
@@ -61,32 +63,38 @@ def check_archive(tarball: Path) -> dict:
 
 
 def main() -> None:
-    p=argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--job-name", default=DEFAULT_JOB)
     p.add_argument("--region", default="us-east-1")
-    args=p.parse_args()
+    args = p.parse_args()
     import boto3
-    session=boto3.Session(region_name=args.region)
-    sm=session.client("sagemaker")
-    job=sm.describe_training_job(TrainingJobName=args.job_name)
+
+    session = boto3.Session(region_name=args.region)
+    sm = session.client("sagemaker")
+    job = sm.describe_training_job(TrainingJobName=args.job_name)
     if job["TrainingJobStatus"] != "Completed":
         raise RuntimeError("Original SageMaker training job did not complete")
-    uri=job["ModelArtifacts"]["S3ModelArtifacts"]
-    parsed=urlparse(uri)
+    uri = job["ModelArtifacts"]["S3ModelArtifacts"]
+    parsed = urlparse(uri)
     if parsed.scheme != "s3" or not parsed.netloc or not parsed.path.endswith("/model.tar.gz"):
         raise ValueError("Original model artifact is not a SageMaker s3 model.tar.gz")
     with tempfile.TemporaryDirectory(prefix="e2-training-origin-") as temporary:
-        artifact=Path(temporary)/"model.tar.gz"
+        artifact = Path(temporary) / "model.tar.gz"
         session.client("s3").download_file(parsed.netloc, parsed.path.lstrip("/"), str(artifact))
-        report=check_archive(artifact)
-    print(json.dumps({
-        "job_name": args.job_name,
-        "training_job_status": "Completed",
-        "original_model_artifact": uri,
-        **report,
-    },indent=2))
+        report = check_archive(artifact)
+    print(
+        json.dumps(
+            {
+                "job_name": args.job_name,
+                "training_job_status": "Completed",
+                "original_model_artifact": uri,
+                **report,
+            },
+            indent=2,
+        )
+    )
     print("READ-ONLY original-training provenance audit complete.")
 
 
-if __name__=="__main__":
+if __name__ == "__main__":
     main()
