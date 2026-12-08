@@ -15,8 +15,8 @@ nanoMaternalPFN studies how much predictive discrimination a compact tabular mod
 | If you want to… | Go to |
 |---|---|
 | Run model inference | [Quickstart](#quickstart) and [checkpoint inventory](#model-family) |
-| Check a reported number | [Matched benchmark](#matched-benchmark) and [evidence index](paper/evidence/README.md) |
-| Rebuild the paper or figures | [Paper and figure index](paper/README.md) |
+| Check a reported number | [Matched benchmark](#matched-benchmark) and [evidence index](results/evidence/README.md) |
+| Regenerate the result figures | [Results](results/README.md) |
 | Revisit a development experiment | [Experiment runners](experiments/README.md) and [research archive](#research-archive) |
 
 ## Quickstart
@@ -33,10 +33,10 @@ Check the bundled aggregate results without the model weights or original data:
 
 ```bash
 python -m pip install matplotlib
-python paper/scripts/build_results.py
+python results/scripts/build_results.py
 ```
 
-For inference, place the verified Tiny Generic v2 checkpoint at `checkpoints/tiny_generic.best.inference.pt` or set `NANOMATERNALPFN_CHECKPOINT_DIR` to its directory. The example uses synthetic data.
+Inference requires a local copy of the Tiny Generic v2 checkpoint. Place the file at `checkpoints/tiny_generic.best.inference.pt` or set `NANOMATERNALPFN_CHECKPOINT_DIR` to its directory. The example uses synthetic data.
 
 ```python
 import numpy as np
@@ -44,10 +44,10 @@ from nanomaternalpfn import NanoMaternalPFNClassifier, load_checkpoint
 
 checkpoint = load_checkpoint("nanoMaternalPFN-Tiny-Generic-v2")
 model = NanoMaternalPFNClassifier(checkpoint)
-X = np.array([[0., 1.], [1., 0.], [1., 1.], [0., 0.]])
+X = np.array([[0.0, 1.0], [1.0, 0.0], [1.0, 1.0], [0.0, 0.0]])
 y = np.array([0, 1, 1, 0])
 model.fit(X, y)
-probabilities = model.predict_proba([[0.5, 1.]])
+probabilities = model.predict_proba([[0.5, 1.0]])
 print(probabilities)
 ```
 
@@ -55,15 +55,15 @@ Use the `edge` extra for ONNX tools, `paper` for benchmark comparators and plots
 
 ## Architecture
 
-[![nanoMaternalPFN architecture showing input encoding, the alternating-attention backbone, and the standalone classifier readout](assets/architecture-v7.png)](paper/preprints/nanoMaternalPFN_ICML_v7.pdf#page=5)
+![nanoMaternalPFN architecture showing input encoding, the alternating-attention backbone, and the standalone classifier readout](assets/architecture-v7.png)
 
 *Model architecture.*
 
 ## Matched benchmark
 
-The paper compares both Tiny v2 checkpoints with single-estimator TabPFN v2 on eight retrospective tasks from seven source cohorts. The primary analysis covers 471 matched draws with 16–64 labeled records.
+We compare both Tiny v2 checkpoints with single-estimator TabPFN v2 on eight retrospective tasks from seven source cohorts. The primary analysis covers 471 matched draws with 16–64 labeled records.
 
-![Paired AUROC differences and warmed single-query CPU latency](paper/figures/performance-and-cpu.svg)
+![Paired AUROC differences and warmed single-query CPU latency](results/figures/performance-and-cpu.svg)
 
 | Checkpoint | AUROC difference vs TabPFN v2 | Cohort-level 95% CI |
 |---|---:|---:|
@@ -78,11 +78,11 @@ The analysis found no detectable AUROC difference. TabPFN v2 had higher observed
 | Tiny Generic v2, PyTorch | 1.20 s | 6.01 ms | 283 MiB |
 | Tiny Generic v2, ONNX Runtime | 0.34 s | 4.39 ms | 121 MiB |
 
-The ONNX replay preserved predicted labels across all 471 matched draws. See the [task and context results](paper/evidence/focused/x86_metrics_by_task_budget.csv), [CPU evidence](paper/evidence/README.md#focused-comparison), and [ONNX parity summary](paper/evidence/focused/onnx_parity_summary.json).
+The ONNX replay preserved predicted labels across all 471 matched draws. See the [task and context results](results/evidence/focused/x86_metrics_by_task_budget.csv), [CPU evidence](results/evidence/README.md#focused-comparison), and [ONNX parity summary](results/evidence/focused/onnx_parity_summary.json).
 
 ## Model family
 
-| Size | Parameters | Role in the paper |
+| Size | Parameters | Role |
 |---|---:|---|
 | Tiny | 356,547 | Two v2 checkpoints in the matched benchmark |
 | Small | 829,827 | Separately trained pilot |
@@ -93,7 +93,7 @@ The ONNX replay preserved predicted labels across all 471 matched draws. See the
 | `nanoMaternalPFN-Tiny-Generic-v2` | Generic prior | 1.45 MB | `439b4cbd` |
 | `nanoMaternalPFN-Tiny-Mix70-v2` | Mixture with 70% maternal-informed tasks | 1.45 MB | `9925caf0` |
 
-Public weight downloads are pending. The [model card](docs/model_card.md) records the full checkpoint hashes and intended use. The [data card](docs/data_card.md) lists all eight evaluation tasks and their sources.
+The [model card](docs/model_card.md) records the full checkpoint hashes and intended use. The [data card](docs/data_card.md) lists all eight evaluation tasks and their sources.
 
 ## Repository layout
 
@@ -103,8 +103,8 @@ Public weight downloads are pending. The [model card](docs/model_card.md) record
 | [`configs`](configs/) | Model, prior, pretraining and benchmark settings |
 | [`scripts`](scripts/) | Training, evaluation, export and profiling entry points |
 | [`experiments`](experiments/) | Frozen-draw evaluation, training and SageMaker runners |
-| [`paper`](paper/) | Preprints, figure index, available LaTeX and evidence |
-| [`docs`](docs/) | Reproduction, data and model cards, and archival records |
+| [`results`](results/) | Evidence files, result figures and the scripts that check and plot them |
+| [`docs`](docs/) | Reproduction guide, data and model cards, SageMaker guide |
 | [`tests`](tests/) | Package, ONNX parity and reproduction checks |
 
 ## Research archive
