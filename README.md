@@ -1,14 +1,12 @@
 # nanoMaternalPFN
 
-[![nanoMaternalPFN architecture showing input encoding, the alternating-attention backbone, and the standalone classifier readout](assets/architecture-v7.png)](paper/preprints/nanoMaternalPFN_ICML_v7.pdf#page=5)
-
-*Model architecture from Figure 3 of the ICML v7 preprint.*
+![nanoMaternalPFN. Lightweight tabular foundation models for maternal and perinatal health prediction.](assets/readme-banner.svg)
 
 [![Tests](https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/actions/workflows/tests.yml)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-17634f)](pyproject.toml)
 [![Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-17634f)](LICENSE)
 
-[ICML v7](paper/preprints/nanoMaternalPFN_ICML_v7.pdf) · [NeurIPS v7](paper/preprints/nanoMaternalPFN_NeurIPS_v7.pdf) · [Quickstart](#quickstart) · [Results](#matched-benchmark) · [Reproduction](docs/REPRODUCE.md) · [Documentation](docs/README.md)
+[ICML v7](paper/preprints/nanoMaternalPFN_ICML_v7.pdf) · [NeurIPS v7](paper/preprints/nanoMaternalPFN_NeurIPS_v7.pdf) · [Quickstart](#quickstart) · [Architecture](#architecture) · [Results](#matched-benchmark) · [Reproduction](docs/REPRODUCE.md) · [Documentation](docs/README.md)
 
 nanoMaternalPFN studies how much predictive discrimination a compact tabular model retains when it has only a few dozen labeled examples and runs on a CPU. The models learn from synthetic tasks during pretraining and use labeled examples as context at inference, with frozen weights.
 
@@ -54,6 +52,12 @@ print(probabilities)
 ```
 
 Use the `edge` extra for ONNX tools, `paper` for benchmark comparators and plots, `data` for data acquisition, and `dev` for tests and linting. The [reproduction guide](docs/REPRODUCE.md) links to the full installation and experiment instructions.
+
+## Architecture
+
+[![nanoMaternalPFN architecture showing input encoding, the alternating-attention backbone, and the standalone classifier readout](assets/architecture-v7.png)](paper/preprints/nanoMaternalPFN_ICML_v7.pdf#page=5)
+
+*Model architecture from Figure 3 of the ICML v7 preprint.*
 
 ## Matched benchmark
 
