@@ -1,6 +1,8 @@
 # nanoMaternalPFN
 
-![nanoMaternalPFN. Lightweight tabular foundation models for maternal and perinatal health prediction.](assets/readme-banner.svg)
+[![nanoMaternalPFN architecture showing input encoding, the alternating-attention backbone, and the standalone classifier readout](assets/architecture-v7.png)](paper/preprints/nanoMaternalPFN_ICML_v7.pdf#page=5)
+
+*Model architecture from Figure 3 of the ICML v7 preprint.*
 
 [![Tests](https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/actions/workflows/tests.yml)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-17634f)](pyproject.toml)
