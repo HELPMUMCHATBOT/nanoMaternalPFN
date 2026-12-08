@@ -1,5 +1,7 @@
 # Evaluation evidence
 
+[Paper and figures](../README.md) · [Reproduction guide](../../docs/REPRODUCE.md) · [Release checksums](RELEASE_ASSETS.md)
+
 ## Focused comparison
 
 The [focused directory](focused/) contains task-level metrics aggregated by context budget, plus the exact matched x86-64 profiles and receipts. The Tiny
@@ -8,6 +10,14 @@ verified against PyTorch on all 471 draws. Tiny Mix70 and TabPFN are PyTorch
 replays. The support prevalence vector is computed from the labeled context
 for each draw. The [ONNX parity table](focused/onnx_parity_by_draw.csv)
 reports a count and summary metrics for each of the 471 matched draws.
+
+| Evidence | File |
+|---|---|
+| AUROC, accuracy, Brier score and ECE15 by task and context | [Matched x86 metrics](focused/x86_metrics_by_task_budget.csv) |
+| Paired AUROC differences and cohort-level sensitivity | [Generic](focused/x86_paired_sensitivity.json) · [Mix70](focused/mix70_paired_summary.json) |
+| Runtime and memory | [TabPFN and ONNX profiles](focused/matched_x86_profiles.csv) · [Tiny PyTorch profiles](focused/tiny_pytorch_profiles.csv) |
+| Probability quality relative to the context-fitted baseline | [Task-level Brier comparison](focused/support_prevalence_brier_by_task.csv) |
+| ONNX parity and artifact identity | [Parity summary](focused/onnx_parity_summary.json) · [Export receipt](focused/export_receipt.json) |
 
 ## Review and development archive
 

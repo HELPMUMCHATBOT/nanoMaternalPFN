@@ -1,26 +1,42 @@
-# nanoMaternalPFN: A Family of Efficient Lightweight Tabular Foundation Models for Maternal and Perinatal Health Prediction
+# nanoMaternalPFN
 
-[![Tests](https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/actions/workflows/tests.yml/badge.svg)](https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/actions/workflows/tests.yml) · Apache-2.0 · Python 3.10+ · [ICML paper](paper/preprints/nanoMaternalPFN_ICML_v7.pdf) · [NeurIPS paper](paper/preprints/nanoMaternalPFN_NeurIPS_v7.pdf)
+![nanoMaternalPFN. Lightweight tabular foundation models for maternal and perinatal health prediction.](assets/readme-banner.svg)
 
-nanoMaternalPFN is a family of lightweight prior-fitted networks for research on few-label maternal and perinatal classification. Pretrained weights stay frozen during prediction.
+[![Tests](https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/actions/workflows/tests.yml)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-17634f)](pyproject.toml)
+[![Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-17634f)](LICENSE)
 
-## Install
+[ICML v7](paper/preprints/nanoMaternalPFN_ICML_v7.pdf) · [NeurIPS v7](paper/preprints/nanoMaternalPFN_NeurIPS_v7.pdf) · [Quickstart](#quickstart) · [Results](#matched-benchmark) · [Reproduction](docs/REPRODUCE.md) · [Documentation](docs/README.md)
 
-`python -m pip install -e .`
+nanoMaternalPFN studies how much predictive discrimination a compact tabular model retains when it has only a few dozen labeled examples and runs on a CPU. The models learn from synthetic tasks during pretraining and use labeled examples as context at inference, with frozen weights.
 
-| Extra | Use |
+**Start here**
+
+| If you want to… | Go to |
 |---|---|
-| edge | ONNX inference and CPU profiling |
-| pretrain | Synthetic replay training |
-| paper | Benchmark comparators and plots |
-| data | Public dataset acquisition |
-| hub | Checkpoint downloads |
-| dev | Tests, lint and packaging |
-| all | All optional dependencies |
+| Run model inference | [Quickstart](#quickstart) and [checkpoint inventory](#model-family) |
+| Check a reported number | [Matched benchmark](#matched-benchmark) and [evidence index](paper/evidence/README.md) |
+| Rebuild the paper or figures | [Paper and figure index](paper/README.md) |
+| Revisit a development experiment | [Experiment runners](experiments/README.md) and [research archive](#research-archive) |
 
 ## Quickstart
 
-Place the verified Tiny Generic v2 weights at `checkpoints/tiny_generic.best.inference.pt` or set `NANOMATERNALPFN_CHECKPOINT_DIR` to their directory. The example uses synthetic input.
+Clone the repository and install the package in a Python 3.10+ environment.
+
+```bash
+git clone https://github.com/HELPMUMCHATBOT/nanoMaternalPFN.git
+cd nanoMaternalPFN
+python -m pip install -e .
+```
+
+Check the bundled aggregate results without the model weights or original data:
+
+```bash
+python -m pip install matplotlib
+python paper/scripts/build_results.py
+```
+
+For inference, place the verified Tiny Generic v2 checkpoint at `checkpoints/tiny_generic.best.inference.pt` or set `NANOMATERNALPFN_CHECKPOINT_DIR` to its directory. The example uses synthetic data.
 
 ```python
 import numpy as np
@@ -35,46 +51,61 @@ probabilities = model.predict_proba([[0.5, 1.]])
 print(probabilities)
 ```
 
-## Checkpoints
+Use the `edge` extra for ONNX tools, `paper` for benchmark comparators and plots, `data` for data acquisition, and `dev` for tests and linting. The [reproduction guide](docs/REPRODUCE.md) links to the full installation and experiment instructions.
 
-| Checkpoint | Parameters | Prior | SHA-256 prefix | PyTorch file | Download |
-|---|---:|---|---|---|---|
-| nanoMaternalPFN-Tiny-Generic-v2 | 356,547 | Generic | 439b4cbd | 1.45 MB | Publication pending |
-| nanoMaternalPFN-Tiny-Mix70-v2 | 356,547 | 70% maternal-informed tasks | 9925caf0 | 1.45 MB | Publication pending |
+## Matched benchmark
 
-## Results
+The paper compares both Tiny v2 checkpoints with single-estimator TabPFN v2 on eight retrospective tasks from seven source cohorts. The primary analysis covers 471 matched draws with 16–64 labeled records.
 
-Eight retrospective tasks from seven source cohorts, 16–64 labeled records, 471 matched draws, single-estimator TabPFN v2 as comparator.
+![Paired AUROC differences and warmed single-query CPU latency](paper/figures/performance-and-cpu.svg)
 
-AUROC difference: Tiny Generic +0.41 pp (cohort-level 95% CI −3.42 to +4.23); Tiny Mix70 −0.05 pp (−2.54 to +2.43). No detectable AUROC difference. TabPFN v2 had higher observed accuracy and lower Brier score and ECE15.
+| Checkpoint | AUROC difference vs TabPFN v2 | Cohort-level 95% CI |
+|---|---:|---:|
+| Tiny Generic v2 | +0.41 pp | −3.42 to +4.23 pp |
+| Tiny Mix70 v2 | −0.05 pp | −2.54 to +2.43 pp |
 
-x86-64 CPU, PyTorch, one thread: warmed latency 6.01 ms vs 66.38 ms; first prediction 1.20 s vs 3.22 s; peak memory 283 MiB vs 527 MiB. ONNX Runtime: 0.34 s, 121 MiB, predicted labels unchanged.
+The analysis found no detectable AUROC difference. TabPFN v2 had higher observed accuracy and lower Brier score and ECE15. The maternal-prior sweep gave no improvement that survived multiplicity adjustment.
 
-The maternal-prior sweep gave no improvement that survived multiplicity adjustment.
+| Matched x86-64 CPU runtime | First prediction | Warmed single-query latency | Peak memory |
+|---|---:|---:|---:|
+| TabPFN v2, PyTorch | 3.22 s | 66.38 ms | 527 MiB |
+| Tiny Generic v2, PyTorch | 1.20 s | 6.01 ms | 283 MiB |
+| Tiny Generic v2, ONNX Runtime | 0.34 s | 4.39 ms | 121 MiB |
 
-## Reproduction
+The ONNX replay preserved predicted labels across all 471 matched draws. See the [task and context results](paper/evidence/focused/x86_metrics_by_task_budget.csv), [CPU evidence](paper/evidence/README.md#focused-comparison), and [ONNX parity summary](paper/evidence/focused/onnx_parity_summary.json).
 
-[Reproduction instructions](docs/REPRODUCE.md) · [Manuscript and builds](paper/README.md)
+## Model family
+
+| Size | Parameters | Role in the paper |
+|---|---:|---|
+| Tiny | 356,547 | Two v2 checkpoints in the matched benchmark |
+| Small | 829,827 | Separately trained pilot |
+| Base | 2,750,403 | Larger family configuration |
+
+| Tiny v2 checkpoint | Synthetic training tasks | PyTorch size | SHA-256 prefix |
+|---|---|---:|---|
+| `nanoMaternalPFN-Tiny-Generic-v2` | Generic prior | 1.45 MB | `439b4cbd` |
+| `nanoMaternalPFN-Tiny-Mix70-v2` | Mixture with 70% maternal-informed tasks | 1.45 MB | `9925caf0` |
+
+Public weight downloads are pending. The [model card](docs/model_card.md) records the full checkpoint hashes and intended use. The [data card](docs/data_card.md) lists all eight evaluation tasks and their sources.
+
+**Research use only.** On three retrospective endpoints all three evaluated models had worse Brier scores than a constant fitted to the labeled context. Clinical decisions and individual risk estimation require independent validation.
 
 ## Repository layout
 
-| Directory | Contents |
+| Path | Contents |
 |---|---|
-| src/nanomaternalpfn | Installable library |
-| configs | Model, prior, training and evaluation settings |
-| scripts | Command-line entry points and compatibility links |
-| experiments | Benchmark, training and SageMaker runners |
-| paper | Manuscript, figures and evidence |
-| docs | Model card, data card, history and maintenance records |
-| tests | Tests and small fixtures |
+| [`src/nanomaternalpfn`](src/nanomaternalpfn/) | Model, classifier, synthetic priors and evaluation utilities |
+| [`configs`](configs/) | Model, prior, pretraining and benchmark settings |
+| [`scripts`](scripts/) | Training, evaluation, export and profiling entry points |
+| [`experiments`](experiments/) | Frozen-draw evaluation, training and SageMaker runners |
+| [`paper`](paper/) | Preprints, figure index, available LaTeX and evidence |
+| [`docs`](docs/) | Reproduction, data and model cards, and archival records |
+| [`tests`](tests/) | Package, ONNX parity and reproduction checks |
 
-## Intended use
+## Research archive
 
-Research use only. The paper evaluates retrospective prediction. On three endpoints all three tested models had worse Brier scores than a context-fitted constant. Clinical decisions and individual risk estimation require independent validation.
-
-## Archive
-
-[Branch and tag index](https://github.com/HELPMUMCHATBOT/nanoMaternalPFN-research-archive/tree/docs/archive-index) · [Evidence release](https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/releases/tag/paper-evidence-v1)
+The original research branches are available through permanent archive tags. The evidence release includes supplemental result tables, figures, run receipts and SHA-256 checksums. [Archived branch index](https://github.com/HELPMUMCHATBOT/nanoMaternalPFN-research-archive/tree/docs/archive-index) · [Evidence release](https://github.com/HELPMUMCHATBOT/nanoMaternalPFN/releases/tag/paper-evidence-v1)
 
 ## Citation
 

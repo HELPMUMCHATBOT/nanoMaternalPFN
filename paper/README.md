@@ -1,6 +1,8 @@
-# Paper versions
+# Manuscript, figures and evidence
 
-The current manuscript is available in two formats. The files below are the supplied v7 PDFs.
+[Repository home](../README.md) · [Reproduction guide](../docs/REPRODUCE.md) · [Evaluation evidence](evidence/README.md)
+
+## Read the v7 preprint
 
 | Format | Pages | SHA-256 |
 |---|---:|---|
