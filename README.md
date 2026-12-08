@@ -6,7 +6,7 @@
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-17634f)](pyproject.toml)
 [![Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-17634f)](LICENSE)
 
-[ICML v7](paper/preprints/nanoMaternalPFN_ICML_v7.pdf) · [NeurIPS v7](paper/preprints/nanoMaternalPFN_NeurIPS_v7.pdf) · [Quickstart](#quickstart) · [Architecture](#architecture) · [Results](#matched-benchmark) · [Reproduction](docs/REPRODUCE.md) · [Documentation](docs/README.md)
+[Quickstart](#quickstart) · [Architecture](#architecture) · [Results](#matched-benchmark) · [Reproduction](docs/REPRODUCE.md) · [Documentation](docs/README.md)
 
 nanoMaternalPFN studies how much predictive discrimination a compact tabular model retains when it has only a few dozen labeled examples and runs on a CPU. The models learn from synthetic tasks during pretraining and use labeled examples as context at inference, with frozen weights.
 
