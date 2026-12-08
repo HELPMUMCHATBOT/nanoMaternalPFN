@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / "scripts/paper/run_paper_evidence.py"
+SCRIPT = ROOT / "experiments/analysis/run_paper_evidence.py"
 spec = importlib.util.spec_from_file_location("run_paper_evidence", SCRIPT)
 module = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = module
@@ -55,7 +55,7 @@ def test_tampered_payload_fails(tmp_path):
 
 
 def test_expected_measured_tables_present_and_identical_units():
-    paper = ROOT / "docs/paper/tables"
+    paper = ROOT / "results/evidence/development"
     audit = json.loads((paper / "data_audit.json").read_text())
     assert audit["master_summary_rows"] == 1632
     assert audit["raw_draw_rows_per_current_model"] == 671
