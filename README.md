@@ -57,7 +57,7 @@ Use the `edge` extra for ONNX tools, `paper` for benchmark comparators and plots
 
 [![nanoMaternalPFN architecture showing input encoding, the alternating-attention backbone, and the standalone classifier readout](assets/architecture-v7.png)](paper/preprints/nanoMaternalPFN_ICML_v7.pdf#page=5)
 
-*Model architecture from Figure 3 of the ICML v7 preprint.*
+*Model architecture.*
 
 ## Matched benchmark
 
@@ -94,8 +94,6 @@ The ONNX replay preserved predicted labels across all 471 matched draws. See the
 | `nanoMaternalPFN-Tiny-Mix70-v2` | Mixture with 70% maternal-informed tasks | 1.45 MB | `9925caf0` |
 
 Public weight downloads are pending. The [model card](docs/model_card.md) records the full checkpoint hashes and intended use. The [data card](docs/data_card.md) lists all eight evaluation tasks and their sources.
-
-**Research use only.** On three retrospective endpoints all three evaluated models had worse Brier scores than a constant fitted to the labeled context. Clinical decisions and individual risk estimation require independent validation.
 
 ## Repository layout
 
